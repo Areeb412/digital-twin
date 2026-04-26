@@ -1,0 +1,23 @@
+{
+  "full_name": "MUHAMMAD RANA AREEB SAJID",
+  "name": "Areeb Sajid",
+  "current_role": "LLM Engineer - AI Developer Production AI Systems Specialist",
+  "location": "Sialkot, Punjab, Pakistan",
+  "email": "areeb.sajid1@gmail.com",
+  "linkedin": "linkedin.com/in/muhammad-rana-areeb-sajid/",
+  "specialties": [
+    "Retrieval-Augmented Generation (RAG)",
+    "AI Agents & Agentic Workflows",
+    "Fine-tuning (QLoRA, PEFT)",
+    "Production AI Systems Optimization",
+    "Multi-modal AI Systems"
+  ],
+  "years_experience": 4,
+  "education": [
+    {
+      "degree": "Bachelor of Engineering - Mechatronics",
+      "institution": "University of Wah",
+      "year": "2022"
+    }
+  ]
+}
