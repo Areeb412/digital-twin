@@ -1,23 +1,29 @@
 {
-  "full_name": "MUHAMMAD RANA AREEB SAJID",
-  "name": "Areeb Sajid",
-  "current_role": "LLM Engineer - AI Developer Production AI Systems Specialist",
+  "full_name": "Muhammad Rana Areeb Sajid",
+  "short_name": "Areeb Sajid",
+  "headline": "LLM Engineer | AI Developer | Agentic AI Systems Builder",
+  "current_role": "LLM Engineer / AI Engineer at Rasovate",
   "location": "Sialkot, Punjab, Pakistan",
+  "open_to_remote": true,
   "email": "areeb.sajid1@gmail.com",
-  "linkedin": "linkedin.com/in/muhammad-rana-areeb-sajid/",
+  "phone": "+92 302 8673727",
+  "linkedin": "https://linkedin.com/in/muhammad-rana-areeb-sajid",
+  "github": "https://github.com/Areeb412",
+  "portfolio": "https://d1d2o6ormomas3.cloudfront.net/",
+  "years_experience": "3+ years in applied AI",
   "specialties": [
     "Retrieval-Augmented Generation (RAG)",
-    "AI Agents & Agentic Workflows",
-    "Fine-tuning (QLoRA, PEFT)",
-    "Production AI Systems Optimization",
-    "Multi-modal AI Systems"
+    "AI agents and agentic workflows",
+    "LangChain and LangGraph systems",
+    "Production AI optimization",
+    "Multi-modal AI applications"
   ],
-  "years_experience": 4,
   "education": [
     {
-      "degree": "Bachelor of Engineering - Mechatronics",
+      "degree": "Bachelor of Engineering, Mechatronics",
       "institution": "University of Wah",
-      "year": "2022"
+      "year": "2022",
+      "honors": "Gold Medalist, 2018 batch"
     }
   ]
 }
