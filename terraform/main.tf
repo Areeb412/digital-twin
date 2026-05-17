@@ -132,6 +132,7 @@ environment {
       CORS_ORIGINS       = var.use_custom_domain ? "https://${var.root_domain},https://www.${var.root_domain}" : "https://${aws_cloudfront_distribution.main.domain_name}"
       S3_BUCKET          = aws_s3_bucket.memory.id
       USE_S3             = "true"
+      MEMORY_DIR         = "/tmp"
       OPENAI_API_KEY     = var.openai_api_key
       OPENROUTER_API_KEY = var.openrouter_api_key
       MODEL_NAME         = var.model_name
