@@ -62,19 +62,19 @@ jobs:
 
       - name: Run Deployment Script
         run: |
-          export AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          export DEFAULT_AWS_REGION=${{ secrets.DEFAULT_AWS_REGION }}
-          export OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
-          export OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
-          export MODEL_NAME=${{ secrets.MODEL_NAME }}
-          export MODEL_FALLBACKS=${{ secrets.MODEL_FALLBACKS }}
-          export CALENDLY_LINK=${{ secrets.CALENDLY_LINK }}
-          export LINKEDIN_URL=${{ secrets.LINKEDIN_URL }}
-          export OWNER_EMAIL=${{ secrets.OWNER_EMAIL }}
-          export SMTP_USER=${{ secrets.SMTP_USER }}
-          export SMTP_PASS=${{ secrets.SMTP_PASS }}
-          export PUSHOVER_USER_KEY=${{ secrets.PUSHOVER_USER_KEY }}
-          export PUSHOVER_APP_TOKEN=${{ secrets.PUSHOVER_APP_TOKEN }}
+          export AWS_ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          export DEFAULT_AWS_REGION="${{ secrets.DEFAULT_AWS_REGION }}"
+          export OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}"
+          export OPENROUTER_API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
+          export MODEL_NAME="${{ secrets.MODEL_NAME }}"
+          export MODEL_FALLBACKS="${{ secrets.MODEL_FALLBACKS }}"
+          export CALENDLY_LINK="${{ secrets.CALENDLY_LINK }}"
+          export LINKEDIN_URL="${{ secrets.LINKEDIN_URL }}"
+          export OWNER_EMAIL="${{ secrets.OWNER_EMAIL }}"
+          export SMTP_USER="${{ secrets.SMTP_USER }}"
+          export SMTP_PASS="${{ secrets.SMTP_PASS }}"
+          export PUSHOVER_USER_KEY="${{ secrets.PUSHOVER_USER_KEY }}"
+          export PUSHOVER_APP_TOKEN="${{ secrets.PUSHOVER_APP_TOKEN }}"
           chmod +x scripts/deploy.sh
           ./scripts/deploy.sh ${{ github.event.inputs.environment || 'dev' }}
         env:
