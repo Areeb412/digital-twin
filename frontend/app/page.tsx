@@ -58,10 +58,10 @@ function ProjectFlipCard({
     <article
       key={project.id}
       tabIndex={0}
-      className={`flip-card group ${featured ? "h-[34rem]" : "h-[31rem]"}`}
+      className={`group [perspective:1400px] ${featured ? "h-[34rem]" : "h-[31rem] max-lg:h-[32rem] max-md:h-[33rem]"}`}
     >
-      <div className="flip-card-inner">
-        <div className="flip-card-face flex h-full flex-col overflow-hidden rounded-[2rem] border border-red-950/50 bg-[linear-gradient(180deg,rgba(20,8,10,0.98),rgba(8,4,5,0.98))] p-7 shadow-sm">
+      <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)]">
+        <div className="absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden] flex h-full flex-col overflow-hidden rounded-[2rem] border border-red-950/50 bg-[linear-gradient(180deg,rgba(20,8,10,0.98),rgba(8,4,5,0.98))] p-7 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-3">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-red-400">
@@ -101,7 +101,7 @@ function ProjectFlipCard({
           </div>
         </div>
 
-        <div className="flip-card-face flip-card-back flex h-full flex-col overflow-hidden rounded-[2rem] border border-red-900/50 bg-[linear-gradient(180deg,rgba(46,7,11,0.98),rgba(15,4,6,0.98))] p-7 shadow-sm">
+        <div className="absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] flex h-full flex-col overflow-hidden rounded-[2rem] border border-red-900/50 bg-[linear-gradient(180deg,rgba(46,7,11,0.98),rgba(15,4,6,0.98))] p-7 shadow-sm">
           <div className="space-y-3">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-red-300">{project.category}</p>
             <h3 className="text-2xl font-semibold leading-tight text-zinc-50">{project.name}</h3>

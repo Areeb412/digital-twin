@@ -51,3 +51,57 @@ variable "root_domain" {
   type        = string
   default     = ""
 }
+
+variable "openrouter_api_key" {
+  description = "OpenRouter API key"
+  type        = string
+  sensitive   = true
+}
+
+variable "model_name" {
+  description = "Model Name"
+  type        = string
+}
+
+variable "model_fallbacks" {
+  description = "Model Fallbacks"
+  type        = string
+}
+
+variable "calendly_link" {
+  description = "Calendly Link"
+  type        = string
+}
+
+variable "linkedin_url" {
+  description = "LinkedIn URL"
+  type        = string
+}
+
+variable "owner_email" {
+  description = "Owner Email"
+  type        = string
+}
+
+variable "smtp_user" {
+  description = "SMTP User Email"
+  type        = string
+}
+
+variable "smtp_pass" {
+  description = "SMTP Password"
+  type        = string
+  sensitive   = true
+}
+
+variable "pushover_user_key" {
+  description = "Pushover User Key"
+  type        = string
+  sensitive   = true
+}
+
+variable "pushover_app_token" {
+  description = "Pushover App Token"
+  type        = string
+  sensitive   = true
+}

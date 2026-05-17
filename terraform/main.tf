@@ -129,10 +129,20 @@ resource "aws_lambda_function" "api" {
 
 environment {
     variables = {
-      CORS_ORIGINS   = var.use_custom_domain ? "https://${var.root_domain},https://www.${var.root_domain}" : "https://${aws_cloudfront_distribution.main.domain_name}"
-      S3_BUCKET      = aws_s3_bucket.memory.id
-      USE_S3         = "true"
-      OPENAI_API_KEY = var.openai_api_key
+      CORS_ORIGINS       = var.use_custom_domain ? "https://${var.root_domain},https://www.${var.root_domain}" : "https://${aws_cloudfront_distribution.main.domain_name}"
+      S3_BUCKET          = aws_s3_bucket.memory.id
+      USE_S3             = "true"
+      OPENAI_API_KEY     = var.openai_api_key
+      OPENROUTER_API_KEY = var.openrouter_api_key
+      MODEL_NAME         = var.model_name
+      MODEL_FALLBACKS    = var.model_fallbacks
+      CALENDLY_LINK      = var.calendly_link
+      LINKEDIN_URL       = var.linkedin_url
+      OWNER_EMAIL        = var.owner_email
+      SMTP_USER          = var.smtp_user
+      SMTP_PASS          = var.smtp_pass
+      PUSHOVER_USER_KEY  = var.pushover_user_key
+      PUSHOVER_APP_TOKEN = var.pushover_app_token
     }
   }
   

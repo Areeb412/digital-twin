@@ -28,11 +28,27 @@ else
   terraform workspace select "$ENVIRONMENT"
 fi
 
+COMMON_VARS=(
+  -var="project_name=$PROJECT_NAME"
+  -var="environment=$ENVIRONMENT"
+  -var="openai_api_key=${OPENAI_API_KEY}"
+  -var="openrouter_api_key=${OPENROUTER_API_KEY}"
+  -var="model_name=${MODEL_NAME}"
+  -var="model_fallbacks=${MODEL_FALLBACKS}"
+  -var="calendly_link=${CALENDLY_LINK}"
+  -var="linkedin_url=${LINKEDIN_URL}"
+  -var="owner_email=${OWNER_EMAIL}"
+  -var="smtp_user=${SMTP_USER}"
+  -var="smtp_pass=${SMTP_PASS}"
+  -var="pushover_user_key=${PUSHOVER_USER_KEY}"
+  -var="pushover_app_token=${PUSHOVER_APP_TOKEN}"
+)
+
 # Use prod.tfvars for production environment
 if [ "$ENVIRONMENT" = "prod" ]; then
-  TF_APPLY_CMD=(terraform apply -var-file=prod.tfvars -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="openai_api_key=${OPENAI_API_KEY}" -auto-approve)
+  TF_APPLY_CMD=(terraform apply -var-file=prod.tfvars "${COMMON_VARS[@]}" -auto-approve)
 else
-  TF_APPLY_CMD=(terraform apply -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="openai_api_key=${OPENAI_API_KEY}" -auto-approve)
+  TF_APPLY_CMD=(terraform apply "${COMMON_VARS[@]}" -auto-approve)
 fi
 
 echo "🎯 Applying Terraform..."
