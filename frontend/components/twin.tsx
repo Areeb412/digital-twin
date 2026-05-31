@@ -21,7 +21,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
     return segments.map((segment, index) => {
         if (segment.startsWith('**') && segment.endsWith('**')) {
             return (
-                <strong key={`${segment}-${index}`} className="font-semibold text-white">
+                <strong key={`${segment}-${index}`} className="font-semibold text-bone">
                     {segment.slice(2, -2)}
                 </strong>
             );
@@ -45,7 +45,10 @@ function renderMessageContent(content: string): React.ReactNode {
                 if (/^#{1,3}\s+/.test(trimmed)) {
                     const headingText = trimmed.replace(/^#{1,3}\s+/, '');
                     return (
-                        <p key={`heading-${index}`} className="text-base font-semibold text-white">
+                        <p
+                            key={`heading-${index}`}
+                            className="font-display text-base font-medium text-bone"
+                        >
                             {renderInlineMarkdown(headingText)}
                         </p>
                     );
@@ -54,8 +57,8 @@ function renderMessageContent(content: string): React.ReactNode {
                 if (trimmed.startsWith('- ')) {
                     return (
                         <div key={`bullet-${index}`} className="flex gap-3">
-                            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-red-300" />
-                            <p className="min-w-0 text-sm leading-6 text-inherit">
+                            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--amber)]" />
+                            <p className="min-w-0 text-[13.5px] leading-6 text-inherit">
                                 {renderInlineMarkdown(trimmed.slice(2))}
                             </p>
                         </div>
@@ -63,7 +66,7 @@ function renderMessageContent(content: string): React.ReactNode {
                 }
 
                 return (
-                    <p key={`line-${index}`} className="text-sm leading-6 text-inherit">
+                    <p key={`line-${index}`} className="text-[13.5px] leading-6 text-inherit">
                         {renderInlineMarkdown(trimmed)}
                     </p>
                 );
@@ -99,7 +102,7 @@ export default function Twin({
     }, [messages, isLoading]);
 
     useEffect(() => {
-        fetch('/avatar.png', { method: 'HEAD' })
+        fetch('/profile.png', { method: 'HEAD' })
             .then((response) => setHasAvatar(response.ok))
             .catch(() => setHasAvatar(false));
     }, []);
@@ -120,16 +123,19 @@ export default function Twin({
         setIsLoading(true);
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/chat`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/chat`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: userMessage.content,
+                        session_id: sessionId || undefined,
+                    }),
                 },
-                body: JSON.stringify({
-                    message: userMessage.content,
-                    session_id: sessionId || undefined,
-                }),
-            });
+            );
 
             if (!response.ok) {
                 throw new Error('Failed to send message');
@@ -174,33 +180,37 @@ export default function Twin({
     };
 
     return (
-        <div className="flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-red-950/60 bg-[#090506] shadow-[0_28px_80px_rgba(0,0,0,0.58)]">
-            <div className="rounded-t-[1.6rem] border-b border-red-950/70 bg-[linear-gradient(135deg,#250608,#120607)] p-5 text-white">
-                <h2 className="flex items-center gap-2 text-xl font-semibold">
-                    <Bot className="h-6 w-6 text-red-300" />
+        <div className="flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-line-strong bg-[var(--ink-1)] shadow-[0_28px_80px_rgba(0,0,0,0.58)]">
+            <div className="rounded-t-[1.6rem] border-b border-line bg-[linear-gradient(135deg,#160b10,#0a0709)] p-5">
+                <h2 className="flex items-center gap-2 font-display text-xl font-medium text-bone">
+                    <Bot className="h-5 w-5 text-[var(--crimson)]" />
                     {title}
                 </h2>
-                <p className="mt-1 text-sm text-red-100/70">{subtitle}</p>
+                <p className="mt-1 text-[13px] text-bone-dim">{subtitle}</p>
             </div>
 
             <div
                 ref={messagesContainerRef}
-                className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(127,29,29,0.16),_transparent_38%),linear-gradient(180deg,#0a0607,#13090b)] p-4"
+                className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(139,31,46,0.16),_transparent_42%),linear-gradient(180deg,#0a0709,#13090b)] p-4"
+                data-testid="twin-messages"
             >
                 {messages.length === 0 && (
-                    <div className="mt-8 text-center text-red-50/72">
+                    <div className="mt-6 text-center">
                         {hasAvatar ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
                             <img
-                                src="/avatar.png"
+                                src="/profile.png"
                                 alt="Digital Twin Avatar"
-                                className="mx-auto mb-3 h-20 w-20 rounded-[1.5rem] border-2 border-red-950/70 object-cover shadow-lg"
+                                className="mx-auto mb-3 h-20 w-20 rounded-[1.5rem] border border-line-strong object-cover shadow-lg"
                             />
                         ) : (
-                            <Bot className="mx-auto mb-3 h-12 w-12 text-red-300/75" />
+                            <Bot className="mx-auto mb-3 h-12 w-12 text-[var(--crimson)]/75" />
                         )}
 
-                        <p className="text-base text-red-50">Hello. I&apos;m Areeb&apos;s digital twin.</p>
-                        <p className="mt-2 text-sm text-red-100/65">
+                        <p className="font-display text-base text-bone">
+                            Hello. I&apos;m Areeb&apos;s digital twin.
+                        </p>
+                        <p className="mt-2 text-[13px] text-bone-dim">
                             Ask about projects, production AI, architecture decisions, or role fit.
                         </p>
 
@@ -214,7 +224,8 @@ export default function Twin({
                                             void sendMessage(prompt);
                                         }}
                                         disabled={isLoading}
-                                        className="rounded-full border border-red-900/70 bg-red-950/35 px-3 py-2 text-sm text-red-50 transition hover:border-red-500 hover:bg-red-900/45 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-full border border-line-strong bg-[var(--ink-2)] px-3 py-2 text-[12.5px] text-bone-dim transition hover:border-[rgba(217,74,94,0.5)] hover:bg-[rgba(139,31,46,0.18)] hover:text-bone disabled:cursor-not-allowed disabled:opacity-50"
+                                        data-testid={`twin-starter-${prompt.slice(0, 16)}`}
                                     >
                                         {prompt}
                                     </button>
@@ -232,14 +243,15 @@ export default function Twin({
                         {message.role === 'assistant' && (
                             <div className="flex-shrink-0">
                                 {hasAvatar ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
                                     <img
-                                        src="/avatar.png"
+                                        src="/profile.png"
                                         alt="Digital Twin Avatar"
-                                        className="h-8 w-8 rounded-xl border border-red-950/70 object-cover"
+                                        className="h-8 w-8 rounded-xl border border-line object-cover"
                                     />
                                 ) : (
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-950/80">
-                                        <Bot className="h-5 w-5 text-red-100" />
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--ink-2)]">
+                                        <Bot className="h-5 w-5 text-bone" />
                                     </div>
                                 )}
                             </div>
@@ -248,14 +260,14 @@ export default function Twin({
                         <div
                             className={`max-w-[76%] rounded-2xl p-3 ${
                                 message.role === 'user'
-                                    ? 'bg-[linear-gradient(135deg,#7f1d1d,#450a0a)] text-white'
-                                    : 'border border-red-950/70 bg-[#16090b] text-red-50'
+                                    ? 'bg-[linear-gradient(135deg,var(--oxblood),#3a0d16)] text-bone shadow-lg'
+                                    : 'border border-line bg-[var(--ink-2)] text-bone-dim'
                             }`}
                         >
                             {renderMessageContent(message.content)}
                             <p
-                                className={`mt-1 text-xs ${
-                                    message.role === 'user' ? 'text-red-100/70' : 'text-red-100/45'
+                                className={`mt-1 font-mono text-[10.5px] tracking-wider ${
+                                    message.role === 'user' ? 'text-bone/70' : 'text-mute-deep'
                                 }`}
                             >
                                 {message.timestamp.toLocaleTimeString()}
@@ -264,8 +276,8 @@ export default function Twin({
 
                         {message.role === 'user' && (
                             <div className="flex-shrink-0">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-800">
-                                    <User className="h-5 w-5 text-white" />
+                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--ink-3)]">
+                                    <User className="h-5 w-5 text-bone" />
                                 </div>
                             </div>
                         )}
@@ -276,30 +288,31 @@ export default function Twin({
                     <div className="flex justify-start gap-3">
                         <div className="flex-shrink-0">
                             {hasAvatar ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
                                 <img
-                                    src="/avatar.png"
+                                    src="/profile.png"
                                     alt="Digital Twin Avatar"
-                                    className="h-8 w-8 rounded-xl border border-red-950/70 object-cover"
+                                    className="h-8 w-8 rounded-xl border border-line object-cover"
                                 />
                             ) : (
-                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-950/80">
-                                    <Bot className="h-5 w-5 text-red-100" />
+                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--ink-2)]">
+                                    <Bot className="h-5 w-5 text-bone" />
                                 </div>
                             )}
                         </div>
 
-                        <div className="rounded-2xl border border-red-950/70 bg-[#16090b] p-3">
+                        <div className="rounded-2xl border border-line bg-[var(--ink-2)] p-3">
                             <div className="flex space-x-2">
-                                <div className="h-2 w-2 animate-bounce rounded-full bg-red-300/70" />
-                                <div className="delay-100 h-2 w-2 animate-bounce rounded-full bg-red-300/70" />
-                                <div className="delay-200 h-2 w-2 animate-bounce rounded-full bg-red-300/70" />
+                                <div className="h-2 w-2 animate-bounce rounded-full bg-[var(--amber)]/80" />
+                                <div className="delay-100 h-2 w-2 animate-bounce rounded-full bg-[var(--amber)]/80" />
+                                <div className="delay-200 h-2 w-2 animate-bounce rounded-full bg-[var(--amber)]/80" />
                             </div>
                         </div>
                     </div>
                 )}
             </div>
 
-            <div className="rounded-b-[1.6rem] border-t border-red-950/70 bg-[#0d0607] p-4">
+            <div className="rounded-b-[1.6rem] border-t border-line bg-[var(--ink-1)] p-4">
                 <div className="flex gap-2">
                     <input
                         ref={inputRef}
@@ -308,16 +321,18 @@ export default function Twin({
                         onChange={(event) => setInput(event.target.value)}
                         onKeyDown={handleKeyPress}
                         placeholder="Ask about projects, RAG systems, or availability..."
-                        className="flex-1 rounded-xl border border-red-900/65 bg-[#14090b] px-4 py-3 text-sm text-red-50 placeholder:text-red-100/35 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-red-600"
+                        className="flex-1 rounded-xl border border-line bg-[var(--ink-2)] px-4 py-3 text-[13.5px] text-bone placeholder:text-mute-deep focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[var(--crimson)]"
                         disabled={isLoading}
                         autoFocus
+                        data-testid="twin-input"
                     />
                     <button
                         onClick={() => {
                             void sendMessage();
                         }}
                         disabled={!input.trim() || isLoading}
-                        className="rounded-xl bg-[linear-gradient(135deg,#b91c1c,#7f1d1d)] px-4 py-2 text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-[linear-gradient(135deg,var(--oxblood),#3a0d16)] px-4 py-2 text-bone transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[var(--crimson)] disabled:cursor-not-allowed disabled:opacity-50"
+                        data-testid="twin-send"
                     >
                         <Send className="h-5 w-5" />
                     </button>
