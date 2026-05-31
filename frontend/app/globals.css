@@ -307,13 +307,11 @@ a, button { cursor: pointer; }
   mix-blend-mode: overlay;
 }
 
-/* scroll-driven reveal helper — content is ALWAYS visible by default.
-   The animation provides the entrance polish without ever hiding content,
-   so missing JS / observer failures can't leave the page blank. */
+/* scroll-driven reveal helper — NO opacity hiding. Content is always visible.
+   Animations are decorative entrance polish only. */
 .reveal {
   opacity: 1;
   transform: none;
-  animation: rise-soft 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .reveal.is-visible {
   opacity: 1;
