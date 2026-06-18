@@ -10,14 +10,16 @@ import {
   Cloud,
   Database,
   Download,
-  ExternalLink,
   Eye,
+  Film,
   Globe,
   Layers,
   Mail,
   MapPin,
   MessageSquareMore,
   Network,
+  Play,
+  Radio,
   ScanEye,
   Send,
   Server,
@@ -59,6 +61,17 @@ const ICONS: Record<string, LucideIcon> = {
   Layers,
   Globe,
 };
+
+const SCROLL_SCENES = [
+  { id: 'home', label: 'Start', accent: '#d94a5e', glow: '#e8a87c' },
+  { id: 'about', label: 'About', accent: '#e8a87c', glow: '#d94a5e' },
+  { id: 'strengths', label: 'Signal', accent: '#7aa896', glow: '#e8a87c' },
+  { id: 'projects', label: 'Work', accent: '#c084fc', glow: '#d94a5e' },
+  { id: 'experience', label: 'Experience', accent: '#38bdf8', glow: '#7aa896' },
+  { id: 'skills', label: 'Stack', accent: '#facc15', glow: '#38bdf8' },
+  { id: 'twin', label: 'Impact', accent: '#fb7185', glow: '#c084fc' },
+  { id: 'contact', label: 'Contact', accent: '#34d399', glow: '#e8a87c' },
+] as const;
 
 function Icon({ name, className }: { name: string; className?: string }) {
   const Cmp = ICONS[name] ?? Sparkles;
@@ -243,6 +256,76 @@ function PhotoCard3D() {
   );
 }
 
+function HeroVideoStage() {
+  return (
+    <div className="relative mx-auto w-full max-w-[560px]" data-testid="hero-video-stage">
+      <div className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle_at_center,rgba(217,74,94,0.28),transparent_62%)] blur-3xl" />
+      <div className="pointer-events-none absolute -right-8 top-14 h-44 w-44 rounded-full bg-[radial-gradient(circle_at_center,rgba(232,168,124,0.2),transparent_64%)] blur-2xl" />
+
+      <div className="cinema-stage noise relative min-h-[520px] overflow-hidden rounded-[2rem] border border-line-strong bg-[var(--ink-1)] shadow-[0_34px_120px_rgba(0,0,0,0.62)] sm:min-h-[600px]">
+        <video
+          className="absolute inset-0 h-full w-full object-cover opacity-90 saturate-[1.08]"
+          src="/media/areeb-3d-portfolio.mp4"
+          poster="/profile.png"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-label="Cinematic portfolio reel"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,6,10,0.86),rgba(7,6,10,0.18)_45%,rgba(7,6,10,0.72)),linear-gradient(180deg,rgba(7,6,10,0.08),rgba(7,6,10,0.9))]" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/72 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent" />
+
+        <div className="relative z-10 flex min-h-[520px] flex-col justify-between p-5 sm:min-h-[600px] sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-black/48 px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-bone-dim backdrop-blur">
+              <Film className="h-3.5 w-3.5 text-amber" />
+              Portfolio Reel
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(122,168,150,0.35)] bg-[rgba(122,168,150,0.09)] px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-bone-dim">
+              <Radio className="h-3.5 w-3.5 text-sage" />
+              Live Signal
+            </span>
+          </div>
+
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-bone px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-[var(--ink-0)]">
+              <Play className="h-3.5 w-3.5 fill-current" />
+              AI Systems in Motion
+            </div>
+
+            <div className="max-w-[420px] space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-amber">
+                RAG · Agents · Deployment
+              </p>
+              <h2 className="font-display text-4xl font-medium leading-[0.98] text-bone sm:text-5xl">
+                Cinematic proof, grounded in shipped systems.
+              </h2>
+              <p className="text-[14px] leading-7 text-bone-dim">
+                A portfolio reel for production AI: retrieval quality, agent orchestration,
+                FastAPI services, and AWS deployment in one scrollable story.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {ORBIT_CHIPS.slice(0, 4).map((label) => (
+                <span
+                  key={label}
+                  className="rounded-2xl border border-line bg-black/42 px-3 py-3 font-mono text-[10.5px] uppercase tracking-[0.2em] text-bone-dim backdrop-blur"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ----------------------------------------------------------------------------
 // Bento tile
 // ----------------------------------------------------------------------------
@@ -403,9 +486,37 @@ function SectionHeading({
 export default function Home() {
   const [isTwinOpen, setIsTwinOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [localTime, setLocalTime] = useState('');
+  const [activeScene, setActiveScene] = useState<(typeof SCROLL_SCENES)[number]['id']>('home');
   const featuredProjects = useMemo(() => PROJECTS.filter((p) => p.featured), []);
+  const activeSceneIndex = SCROLL_SCENES.findIndex((scene) => scene.id === activeScene);
+  const nextScene = SCROLL_SCENES[Math.min(activeSceneIndex + 1, SCROLL_SCENES.length - 1)];
 
   useReveal();
+
+  const scrollToScene = async (sceneId: string) => {
+    const target = document.getElementById(sceneId);
+    if (!target) {
+      return;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      return;
+    }
+
+    const [{ default: gsap }, { ScrollToPlugin }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollToPlugin'),
+    ]);
+
+    gsap.registerPlugin(ScrollToPlugin);
+    gsap.to(window, {
+      duration: 1,
+      ease: 'power3.inOut',
+      scrollTo: { y: target, offsetY: 74 },
+    });
+  };
 
   useEffect(() => {
     document.body.style.overflow = isTwinOpen ? 'hidden' : '';
@@ -425,6 +536,175 @@ export default function Home() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const updateTime = () => {
+      setLocalTime(
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Karachi',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date()),
+      );
+    };
+
+    updateTime();
+    const timer = window.setInterval(updateTime, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const nodes = SCROLL_SCENES.map((scene) => document.getElementById(scene.id)).filter(
+      (node): node is HTMLElement => Boolean(node),
+    );
+
+    if (!nodes.length || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (visible?.target.id) {
+          setActiveScene(visible.target.id as (typeof SCROLL_SCENES)[number]['id']);
+        }
+      },
+      {
+        threshold: [0.35, 0.5, 0.7],
+        rootMargin: '-18% 0px -42% 0px',
+      },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+
+    const applyTheme = (sceneId: (typeof SCROLL_SCENES)[number]['id']) => {
+      const scene = SCROLL_SCENES.find((item) => item.id === sceneId);
+      if (!scene) {
+        return;
+      }
+
+      setActiveScene(scene.id);
+      document.documentElement.style.setProperty('--scene-accent', scene.accent);
+      document.documentElement.style.setProperty('--scene-glow', scene.glow);
+    };
+
+    const initGsapScenes = async () => {
+      const [{ default: gsap }, { ScrollTrigger }, { ScrollToPlugin }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+        import('gsap/ScrollToPlugin'),
+      ]);
+
+      if (cancelled) {
+        return;
+      }
+
+      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+      const root = document.documentElement;
+      root.classList.add('gsap-scenes-ready');
+      applyTheme('home');
+
+      const context = gsap.context(() => {
+        const sections = gsap.utils.toArray<HTMLElement>('.cinematic-section');
+
+        sections.forEach((section) => {
+          const sceneId = section.id as (typeof SCROLL_SCENES)[number]['id'];
+          const animatedItems = section.querySelectorAll(
+            '.reveal, .card, .tag, h1, h2, h3, p, video',
+          );
+
+          gsap.fromTo(
+            section,
+            { autoAlpha: 0.72, scale: 0.965 },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 72%',
+                end: 'center center',
+                scrub: 0.6,
+              },
+            },
+          );
+
+          gsap.fromTo(
+            animatedItems,
+            { y: 34, autoAlpha: 0.35, filter: 'blur(8px)' },
+            {
+              y: 0,
+              autoAlpha: 1,
+              filter: 'blur(0px)',
+              duration: 0.9,
+              stagger: 0.025,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 68%',
+                toggleActions: 'play none none reverse',
+              },
+            },
+          );
+
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top center',
+            end: 'bottom center',
+            onEnter: () => applyTheme(sceneId),
+            onEnterBack: () => applyTheme(sceneId),
+          });
+        });
+
+        ScrollTrigger.create({
+          start: 0,
+          end: 'max',
+          snap: {
+            snapTo: (progress) => {
+              const maxScroll = Math.max(
+                1,
+                document.documentElement.scrollHeight - window.innerHeight,
+              );
+              const points = sections.map((section) => section.offsetTop / maxScroll);
+              return gsap.utils.snap(points, progress);
+            },
+            duration: { min: 0.25, max: 0.85 },
+            delay: 0.04,
+            ease: 'power2.inOut',
+          },
+        });
+      });
+
+      ScrollTrigger.refresh();
+
+      cleanup = () => {
+        context.revert();
+        root.classList.remove('gsap-scenes-ready');
+      };
+    };
+
+    void initGsapScenes();
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
   return (
     <>
       {/* progress bar */}
@@ -437,6 +717,50 @@ export default function Home() {
         }}
         data-testid="scroll-progress"
       />
+
+      <nav
+        aria-label="Cinematic section navigation"
+        className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex"
+      >
+        {SCROLL_SCENES.map((scene, index) => {
+          const isActive = scene.id === activeScene;
+
+          return (
+            <button
+              key={scene.id}
+              type="button"
+              onClick={() => scrollToScene(scene.id)}
+              className={`group flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] transition ${
+                isActive ? 'text-bone' : 'text-mute-deep hover:text-bone-dim'
+              }`}
+              aria-current={isActive ? 'step' : undefined}
+            >
+              <span className={`hidden transition group-hover:inline ${isActive ? 'inline' : ''}`}>
+                {scene.label}
+              </span>
+              <span
+                className={`h-px transition-all ${
+                  isActive
+                    ? 'w-10 bg-[var(--scene-accent)]'
+                    : 'w-5 bg-[rgba(244,238,228,0.22)] group-hover:w-8'
+                }`}
+              />
+              <span>{String(index + 1).padStart(2, '0')}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <button
+        type="button"
+        onClick={() => scrollToScene(activeScene === 'contact' ? 'home' : nextScene.id)}
+        className="fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-3 rounded-full border border-line-strong bg-[rgba(7,6,10,0.72)] px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.24em] text-bone-dim backdrop-blur-xl transition hover:border-[rgba(232,168,124,0.45)] hover:text-bone md:inline-flex"
+        data-testid="scene-continue"
+      >
+        <span>{activeScene === 'contact' ? 'Back to start' : 'Continue'}</span>
+        <span className="h-px w-8 bg-[var(--scene-accent)]" />
+        <span>{activeScene === 'contact' ? 'Start' : nextScene.label}</span>
+      </button>
 
       <main className="relative z-[2] text-bone">
         {/* ============================== HEADER ============================== */}
@@ -482,8 +806,109 @@ export default function Home() {
           </div>
         </header>
 
+        {/* ============================== CINEMATIC INTRO ============================== */}
+        <section
+          id="home"
+          data-scene
+          className="cinematic-section relative mx-auto grid min-h-[calc(100vh-74px)] w-full max-w-7xl content-between overflow-hidden px-5 pb-10 pt-8 sm:px-8 lg:pb-14"
+        >
+          <div className="pointer-events-none absolute inset-x-5 top-24 h-px bg-gradient-to-r from-transparent via-[rgba(244,238,228,0.16)] to-transparent sm:inset-x-8" />
+
+          <div className="grid gap-8 lg:grid-cols-[1fr_minmax(340px,520px)] lg:items-start">
+            <div className="relative z-10 flex min-h-[36rem] flex-col justify-between">
+              <div className="flex items-start justify-between gap-5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-mute">
+                  Portfolio 2026
+                </p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-mute lg:hidden">
+                  PKT - {localTime || '--:--'}
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.34em] text-amber">
+                  {PERSONAL.title}
+                </p>
+                <h1 className="font-display max-w-[760px] text-[19vw] font-medium leading-[0.78] tracking-[-0.07em] text-bone sm:text-[8.8rem] lg:text-[10.4rem] xl:text-[11.6rem]">
+                  Areeb
+                  <span className="block pl-[0.18em] font-serif-italic text-gradient-warm">
+                    Sajid
+                  </span>
+                </h1>
+                <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <p className="text-[15.5px] leading-8 text-bone-dim">
+                    Production RAG, agentic workflows, FastAPI services, and cinematic
+                    interfaces for AI systems that need to feel sharp and run reliably.
+                  </p>
+                  <a href="#projects" className="btn-primary w-fit">
+                    View Work
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                {STATS.map((stat) => (
+                  <div key={stat.label} className="border-l border-line-strong pl-4">
+                    <p className="font-display text-3xl font-medium text-bone">{stat.value}</p>
+                    <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.22em] text-mute">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative z-10 lg:pt-8">
+              <HeroVideoStage />
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 border-t border-line pt-6 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+            <div className="flex items-center gap-3">
+              <a href={PERSONAL.github} target="_blank" rel="noreferrer" className="tag">
+                <GithubIcon className="h-3.5 w-3.5" />
+                GitHub
+              </a>
+              <a href={PERSONAL.linkedin} target="_blank" rel="noreferrer" className="tag">
+                <LinkedinIcon className="h-3.5 w-3.5" />
+                LinkedIn
+              </a>
+            </div>
+
+            <a
+              href="#strengths"
+              className="justify-self-start font-mono text-[11px] uppercase tracking-[0.28em] text-mute transition hover:text-amber sm:justify-self-center"
+            >
+              Scroll down
+            </a>
+
+            <div className="justify-self-start text-left sm:justify-self-end sm:text-right">
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-mute">
+                Available for remote roles
+              </p>
+              <p className="mt-1 text-sm text-bone-dim">{PERSONAL.locationTag}</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="border-y border-line bg-[rgba(12,10,16,0.64)] py-4">
+          <div className="marquee-track flex w-max gap-8 font-mono text-[12px] uppercase tracking-[0.28em] text-bone-dim">
+            {[...ROLE_PILLARS, ...ORBIT_CHIPS, ...ROLE_PILLARS, ...ORBIT_CHIPS].map((item, index) => (
+              <span key={`${item}-${index}`} className="flex items-center gap-8">
+                {item}
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--crimson)]" />
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* ============================== HERO ============================== */}
-        <section className="relative mx-auto w-full max-w-7xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20 lg:pb-28">
+        <section
+          id="about"
+          data-scene
+          className="cinematic-section relative mx-auto w-full max-w-7xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20 lg:pb-28"
+        >
           {/* status row */}
           <div className="flex items-center justify-between gap-4 reveal">
             <div className="inline-flex items-center gap-3 rounded-full border border-line-strong glass px-4 py-2">
@@ -642,7 +1067,8 @@ export default function Home() {
         {/* ============================== STRENGTHS BENTO ============================== */}
         <section
           id="strengths"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading
@@ -696,7 +1122,8 @@ export default function Home() {
         {/* ============================== FEATURED PROJECTS ============================== */}
         <section
           id="projects"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading
@@ -735,7 +1162,8 @@ export default function Home() {
         {/* ============================== EXPERIENCE TIMELINE ============================== */}
         <section
           id="experience"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
         >
           <SectionHeading
             eyebrow="Experience · 2022 → Present"
@@ -834,7 +1262,8 @@ export default function Home() {
         {/* ============================== SKILLS ============================== */}
         <section
           id="skills"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
         >
           <SectionHeading
             eyebrow="Technical Skills · 07 surfaces"
@@ -880,7 +1309,8 @@ export default function Home() {
         {/* ============================== DIGITAL TWIN CALLOUT ============================== */}
         <section
           id="twin"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
         >
           <div className="card noise relative overflow-hidden p-8 sm:p-12 lg:p-16 reveal">
             {/* ambient glow */}
@@ -996,7 +1426,8 @@ export default function Home() {
         {/* ============================== CONTACT ============================== */}
         <section
           id="contact"
-          className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-32"
+          data-scene
+          className="cinematic-section mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 lg:py-32"
         >
           <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
             <div className="reveal">

@@ -20,6 +20,8 @@
   --amber: #e8a87c;       /* warm highlight */
   --amber-soft: #f4cba0;
   --sage: #7aa896;        /* tertiary cool accent */
+  --scene-accent: var(--crimson);
+  --scene-glow: var(--amber);
 }
 
 html {
@@ -32,8 +34,8 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: 'ss01', 'cv11';
   background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(139, 31, 46, 0.22), transparent 60%),
-    radial-gradient(900px 500px at 95% 5%, rgba(232, 168, 124, 0.10), transparent 60%),
+    radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--scene-accent) 22%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 95% 5%, color-mix(in srgb, var(--scene-glow) 13%, transparent), transparent 60%),
     radial-gradient(800px 700px at 50% 110%, rgba(122, 168, 150, 0.06), transparent 55%),
     var(--ink-0);
   background-attachment: fixed;
@@ -58,6 +60,57 @@ body::before {
 }
 
 a, button { cursor: pointer; }
+
+.cinematic-section {
+  min-height: calc(100vh - 74px);
+  position: relative;
+  isolation: isolate;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 74px;
+}
+
+.cinematic-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 360px at 8% 18%, color-mix(in srgb, var(--section-accent) 18%, transparent), transparent 68%),
+    radial-gradient(760px 420px at 92% 32%, color-mix(in srgb, var(--section-glow) 13%, transparent), transparent 70%);
+  opacity: 0.9;
+}
+
+#home { --section-accent: #d94a5e; --section-glow: #e8a87c; }
+#about { --section-accent: #e8a87c; --section-glow: #d94a5e; }
+#strengths { --section-accent: #7aa896; --section-glow: #e8a87c; }
+#projects { --section-accent: #c084fc; --section-glow: #d94a5e; }
+#experience { --section-accent: #38bdf8; --section-glow: #7aa896; }
+#skills { --section-accent: #facc15; --section-glow: #38bdf8; }
+#twin { --section-accent: #fb7185; --section-glow: #c084fc; }
+#contact { --section-accent: #34d399; --section-glow: #e8a87c; }
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  html:not(.gsap-scenes-ready) {
+    scroll-snap-type: y mandatory;
+  }
+
+  html.gsap-scenes-ready {
+    scroll-snap-type: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+}
 
 /* === Typography ===================================== */
 .font-display {
@@ -260,6 +313,10 @@ a, button { cursor: pointer; }
   from { transform: rotate(0deg) translateX(var(--orbit-r)) rotate(0deg); }
   to   { transform: rotate(360deg) translateX(var(--orbit-r)) rotate(-360deg); }
 }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
 @keyframes blink-caret {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
@@ -309,6 +366,37 @@ a, button { cursor: pointer; }
 
 /* scroll-driven reveal helper — NO opacity hiding. Content is always visible.
    Animations are decorative entrance polish only. */
+.cinema-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(244, 238, 228, 0.05) 0,
+      rgba(244, 238, 228, 0.05) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.5));
+  mix-blend-mode: screen;
+  opacity: 0.25;
+}
+
+.cinema-stage video {
+  transform: scale(1.01);
+}
+
+.marquee-track {
+  animation: marquee 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
 .reveal {
   opacity: 1;
   transform: none;

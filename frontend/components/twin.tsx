@@ -88,6 +88,7 @@ export default function Twin({
 
     const messagesContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const messageIdRef = useRef(0);
 
     useEffect(() => {
         const container = messagesContainerRef.current;
@@ -111,8 +112,13 @@ export default function Twin({
         const messageToSend = (prefilledMessage ?? input).trim();
         if (!messageToSend || isLoading) return;
 
+        const nextMessageId = (suffix: string) => {
+            messageIdRef.current += 1;
+            return `${messageIdRef.current}-${suffix}`;
+        };
+
         const userMessage: Message = {
-            id: Date.now().toString(),
+            id: nextMessageId('user'),
             role: 'user',
             content: messageToSend,
             timestamp: new Date(),
@@ -148,7 +154,7 @@ export default function Twin({
             }
 
             const assistantMessage: Message = {
-                id: `${Date.now()}-assistant`,
+                id: nextMessageId('assistant'),
                 role: 'assistant',
                 content: data.response,
                 timestamp: new Date(),
@@ -158,7 +164,7 @@ export default function Twin({
         } catch (error) {
             console.error('Error:', error);
             const errorMessage: Message = {
-                id: `${Date.now()}-error`,
+                id: nextMessageId('error'),
                 role: 'assistant',
                 content: 'Sorry, I hit an error while replying. Please try again in a moment.',
                 timestamp: new Date(),

@@ -311,11 +311,11 @@ export const TWIN_QUESTION_CHIPS = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Strengths", href: "#strengths" },
-  { label: "Projects", href: "#projects" },
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Work", href: "#projects" },
   { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Twin", href: "#twin" },
+  { label: "Impact", href: "#twin" },
   { label: "Contact", href: "#contact" },
 ];
 
