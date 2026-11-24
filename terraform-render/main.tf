@@ -6,12 +6,12 @@ locals {
       PYTHON_VERSION             = { value = "3.12.8" }
       ENVIRONMENT                = { value = "production" }
       ALLOW_SQLITE_FALLBACK      = { value = "false" }
-      LLM_PROVIDER_ORDER         = { value = "openrouter,groq,ollama" }
+      LLM_PROVIDER_ORDER         = { value = "groq,openrouter,ollama" }
       ENABLE_OPENROUTER_FALLBACK = { value = "true" }
       OPENROUTER_FREE_MODEL      = { value = "openrouter/free" }
       OPENROUTER_FALLBACK_MODELS = { value = "openrouter/free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free" }
-      GROQ_MODEL                 = { value = "qwen/qwen3.8-27b" }
-      GROQ_FALLBACK_MODELS       = { value = "openai/gpt-oss-120b,openai/gpt-oss-20b" }
+      GROQ_MODEL                 = { value = "openai/gpt-oss-20b" }
+      GROQ_FALLBACK_MODELS       = { value = "qwen/qwen3.8-27b,openai/gpt-oss-120b" }
       BOOKING_LINK               = { value = var.booking_link }
       CORS_ORIGINS               = { value = var.cors_origins }
       DATABASE_URL               = { value = var.database_url }

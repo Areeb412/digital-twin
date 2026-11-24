@@ -46,12 +46,95 @@ PROJECT_ALIASES: dict[str, str] = {
 }
 
 
+TECHNICAL_OR_RAG_KEYWORDS: tuple[str, ...] = (
+    "project",
+    "projects",
+    "built",
+    "build",
+    "portfolio",
+    "case study",
+    "shipped",
+    "deployed",
+    "architecture",
+    "design",
+    "how do you",
+    "how did you",
+    "explain",
+    "rag",
+    "langgraph",
+    "langchain",
+    "fastapi",
+    "pgvector",
+    "pinecone",
+    "docker",
+    "aws",
+    "bedrock",
+    ".net",
+    "ef core",
+    "pytorch",
+    "yolov8",
+    "mcp",
+    "guardrail",
+    "hitl",
+    "hybrid",
+    "vector",
+    "embedding",
+    "chunk",
+    "llm",
+    "agent",
+    "database",
+    "postgres",
+    "sql",
+    "mongodb",
+    "redis",
+    "next.js",
+    "react",
+    "tech stack",
+    "stack",
+    "skill",
+    "skills",
+    "framework",
+    "tools",
+    "language",
+    "cert",
+    "certification",
+    "certificate",
+    "degree",
+    "education",
+    "university",
+    "gold medal",
+    "experience",
+    "career",
+    "work history",
+    "worked",
+    "forward sport",
+    "rasovate",
+    "rastify",
+    "role fit",
+    "quality",
+    "ci/cd",
+    "terraform",
+    "deploy",
+    "code",
+    "api",
+    "stripe",
+    "webxr",
+    "voice",
+    "vto",
+    "kds",
+    "bom",
+    "ocr",
+    "linkedin",
+)
+
+
 @dataclass
 class AgentPlan:
     intents: list[str]
     tool_calls: list[tuple[str, dict[str, Any]]]
     is_injection: bool = False
     matched_project: str | None = None
+    mode: str = "rag"
 
 
 @dataclass
@@ -140,35 +223,63 @@ class AgentOrchestrator:
                     )
                 )
 
-        # 3. Domain retrieval intents
+        # 3. Determine whether Agentic RAG retrieval is needed or fast Direct Profile mode suffices
+        needs_rag = bool(matched_project) or any(k in lowered for k in TECHNICAL_OR_RAG_KEYWORDS)
+
+        if not needs_rag:
+            if not intents:
+                is_greeting = any(w in lowered.split() for w in ("hi", "hello", "hey")) and len(lowered.split()) <= 5
+                intents.append("greeting" if is_greeting else "direct_profile")
+            else:
+                intents.append("direct_profile")
+
+            deduped: list[tuple[str, dict[str, Any]]] = []
+            seen: set[str] = set()
+            for name, args in calls:
+                sig = f"{name}:{json.dumps(args, sort_keys=True)}"
+                if sig not in seen:
+                    seen.add(sig)
+                    deduped.append((name, args))
+                if len(deduped) >= self.settings.max_tool_calls_per_turn:
+                    break
+
+            return AgentPlan(
+                intents=list(dict.fromkeys(intents)) or ["direct_profile"],
+                tool_calls=deduped,
+                matched_project=None,
+                mode="direct",
+            )
+
+        # 4. Domain retrieval intents (only when RAG / technical / project details are needed)
+        retrieval_scheduled = bool(matched_project)
         if "linkedin" in lowered:
             intents.append("linkedin")
             calls.append(("fetch_linkedin", {"query": message[:250]}))
+            retrieval_scheduled = True
 
         if any(k in lowered for k in ("experience", "rasovate", "rastify", "forward sport", "worked", "career", "background", "quality")):
             intents.append("experience")
             calls.append(("search_experience", {"query": message[:250], "top_k": 5}))
+            retrieval_scheduled = True
 
         if any(k in lowered for k in ("skill", "tech stack", "framework", "tools", "languages", "vector", "ollama", "langgraph")):
             intents.append("skills")
             calls.append(("search_skills", {"query": message[:250]}))
+            retrieval_scheduled = True
 
         if any(k in lowered for k in ("project", "built", "build", "architecture", "portfolio", "rag")) and not matched_project:
             intents.append("projects")
             calls.append(("search_projects", {"query": message[:250], "top_k": 5}))
+            retrieval_scheduled = True
 
-        # Always ground non-trivial questions with hybrid CV/portfolio retrieval
-        if not calls or (len(calls) < self.settings.max_tool_calls_per_turn and "general_rag" not in intents):
-            if any(w in lowered for w in ("hi", "hello", "hey")) and len(lowered.split()) <= 4 and not calls:
-                intents.append("greeting")
-                calls.append(("search_cv", {"query": "Areeb Sajid AI/ML Engineer summary", "top_k": 3}))
-            else:
-                intents.append("general_rag")
-                calls.append(("search_cv", {"query": message[:300], "top_k": 5}))
+        # Add fallback hybrid CV/portfolio retrieval only if no targeted retrieval tool was scheduled yet
+        if not retrieval_scheduled and len(calls) < self.settings.max_tool_calls_per_turn:
+            intents.append("general_rag")
+            calls.append(("search_cv", {"query": message[:300], "top_k": 5}))
 
         # Deduplicate tool calls & enforce max_tool_calls_per_turn
-        deduped: list[tuple[str, dict[str, Any]]] = []
-        seen: set[str] = set()
+        deduped = []
+        seen = set()
         for name, args in calls:
             sig = f"{name}:{json.dumps(args, sort_keys=True)}"
             if sig not in seen:
@@ -181,6 +292,7 @@ class AgentOrchestrator:
             intents=list(dict.fromkeys(intents)) or ["general_rag"],
             tool_calls=deduped,
             matched_project=matched_project,
+            mode="rag",
         )
 
     def _execute_plan(self, plan: AgentPlan, session_id: str) -> tuple[list[dict], list[dict], list[str], list[dict]]:
@@ -230,15 +342,6 @@ class AgentOrchestrator:
     ) -> list[dict[str, str]]:
         profile = load_authoritative_profile()
         personal = profile.get("personal", {})
-        trimmed_chunks = [
-            {
-                **c,
-                "content": str(c.get("content", ""))[:480],
-            }
-            for c in chunks
-        ]
-        evidence_block = wrap_untrusted_evidence(trimmed_chunks)
-
         # Compact tool summary (exclude large lists already covered by chunks)
         compact_tools: list[dict[str, Any]] = []
         for tr in tool_results:
@@ -253,6 +356,49 @@ class AgentOrchestrator:
                     "stack": proj.get("stack"),
                 }
             compact_tools.append({"tool": tr["tool"], "result": r})
+
+        if plan.mode == "direct":
+            featured_names = [
+                p.get("name")
+                for p in profile.get("projects", [])
+                if p.get("featured") and p.get("name")
+            ][:6]
+            direct_profile_card = {
+                "full_name": personal.get("full_name", "Muhammad Rana Areeb Sajid"),
+                "title": personal.get("title", "AI/ML Engineer · Generative & Agentic AI"),
+                "current_role": personal.get("current_role", "LLM Engineer / AI Engineer at Rasovate"),
+                "location": personal.get("location", "Sialkot, Pakistan"),
+                "open_to_remote": personal.get("open_to_remote", True),
+                "summary": profile.get("summary", ""),
+                "degree": "B.E. Mechatronics, University of Wah (Gold Medalist, 2018 intake)",
+                "flagship_projects": featured_names,
+                "booking_link": personal.get("booking_link"),
+                "email": personal.get("email"),
+                "linkedin": personal.get("linkedin"),
+                "github": personal.get("github"),
+            }
+            system_prompt = (
+                f"You are the AI Digital Twin of {direct_profile_card['full_name']} (Areeb Sajid). "
+                "Speak naturally in first person as Areeb — warm, concise (2–4 sentences), and accurate.\n"
+                "Answer ONLY from this verified profile card and tool outputs; never invent facts.\n"
+                "Invite the user to ask about specific projects (e.g., STZ Admin Portal, OmniZoé VR LMS, "
+                "Restaurant AI POS, Rastify AI, Atlas Enterprise AI, HR Policy Copilot) or RAG architecture for technical depth.\n\n"
+                f"Profile: {json.dumps(direct_profile_card, ensure_ascii=True)}\n"
+                f"Tool outputs: {json.dumps(compact_tools, ensure_ascii=True)}"
+            )
+            messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+            messages.extend(history[-self.settings.history_window_messages :])
+            messages.append({"role": "user", "content": user_message})
+            return messages
+
+        trimmed_chunks = [
+            {
+                **c,
+                "content": str(c.get("content", ""))[:480],
+            }
+            for c in chunks
+        ]
+        evidence_block = wrap_untrusted_evidence(trimmed_chunks)
 
         system_prompt = (
             f"You are the AI Digital Twin representing {personal.get('full_name', 'Muhammad Rana Areeb Sajid')} "
@@ -281,8 +427,35 @@ class AgentOrchestrator:
         chunks: list[dict[str, Any]],
         actions: list[dict[str, Any]],
         tool_results: list[dict[str, Any]],
+        plan: AgentPlan | None = None,
     ) -> str:
-        lines: list[str] = [
+        if plan and plan.mode == "direct":
+            profile = load_authoritative_profile()
+            personal = profile.get("personal", {})
+            lines: list[str] = [
+                f"Hi! I'm **{personal.get('full_name', 'Muhammad Rana Areeb Sajid')}**, "
+                f"{personal.get('title', 'AI/ML Engineer · Generative & Agentic AI')} "
+                f"({personal.get('current_role', 'LLM Engineer / AI Engineer at Rasovate')}, "
+                f"{personal.get('location', 'Sialkot, Pakistan')} — open to remote roles globally).",
+                "",
+                profile.get("summary", ""),
+            ]
+            for tr in tool_results:
+                res = tr["result"]
+                if tr["tool"] == "get_booking_link" and res.get("booking_link"):
+                    lines.append(f"- **Book an AI Discovery Call:** {res['booking_link']}")
+                elif tr["tool"] == "download_cv" and res.get("ok"):
+                    lines.append("- **CV Download:** Click the Download Updated CV button below.")
+                elif tr["tool"] == "get_contact_information" and res.get("contact_info"):
+                    ci = res["contact_info"]
+                    lines.append(f"- **Contact:** {ci.get('email')} | {ci.get('phone')} | {ci.get('linkedin')}")
+            lines.append(
+                "\nAsk me about any specific project (**STZ Admin Portal**, **OmniZoé VR LMS**, "
+                "**Restaurant AI POS**, **Rastify AI**, **Atlas Enterprise AI**) or my RAG/LangGraph architecture!"
+            )
+            return "\n".join(line for line in lines if line is not None)
+
+        lines = [
             "The AI chat model is currently unavailable, so here is a direct grounded summary from my verified portfolio records:"
         ]
         for ch in chunks[:3]:
@@ -371,12 +544,13 @@ class AgentOrchestrator:
             for c in chunks
         ]
         llm_messages = self._build_messages(user_message, history, chunks, tool_results, plan)
+        token_budget = 360 if plan.mode == "direct" else 1024
 
         try:
-            answer, used_model = self.llm.generate(llm_messages)
+            answer, used_model = self.llm.generate(llm_messages, max_tokens=token_budget, prefer_fast=True)
         except Exception:
-            answer = self._fallback_grounded_response(chunks, actions, tool_results)
-            used_model = "grounded-retrieval-fallback"
+            answer = self._fallback_grounded_response(chunks, actions, tool_results, plan=plan)
+            used_model = "direct-profile-fallback" if plan.mode == "direct" else "grounded-retrieval-fallback"
 
         self._save_turn(session_id, user_message, answer, used_model, citations, tools_used)
         return AgentOutcome(
@@ -434,11 +608,16 @@ class AgentOrchestrator:
         }
 
         llm_messages = self._build_messages(user_message, history, chunks, tool_results, plan)
+        token_budget = 360 if plan.mode == "direct" else 1024
         accumulated: list[str] = []
         used_model = f"{self.settings.provider_order_list[0]}"
 
         try:
-            async for delta, model_label in self.llm.stream_generate(llm_messages):
+            async for delta, model_label in self.llm.stream_generate(
+                llm_messages,
+                max_tokens=token_budget,
+                prefer_fast=True,
+            ):
                 used_model = model_label
                 accumulated.append(delta)
                 yield {"event": "token", "delta": delta}
@@ -448,10 +627,14 @@ class AgentOrchestrator:
         except Exception:
             if not accumulated:
                 try:
-                    full_answer, used_model = self.llm.generate(llm_messages)
+                    full_answer, used_model = self.llm.generate(
+                        llm_messages,
+                        max_tokens=token_budget,
+                        prefer_fast=True,
+                    )
                 except Exception:
-                    full_answer = self._fallback_grounded_response(chunks, actions, tool_results)
-                    used_model = "grounded-retrieval-fallback"
+                    full_answer = self._fallback_grounded_response(chunks, actions, tool_results, plan=plan)
+                    used_model = "direct-profile-fallback" if plan.mode == "direct" else "grounded-retrieval-fallback"
                 yield {"event": "token", "delta": full_answer}
             else:
                 full_answer = "".join(accumulated).strip()

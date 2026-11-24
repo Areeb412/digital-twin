@@ -59,8 +59,8 @@ class Settings(BaseSettings):
 
     # Multi-Provider Free LLM Routing & Failover
     # Supported providers: openrouter, groq, ollama
-    llm_provider: str = "openrouter"
-    llm_provider_order: str = "openrouter,groq,ollama"
+    llm_provider: str = "groq"
+    llm_provider_order: str = "groq,openrouter,ollama"
 
     # Local Ollama Inference
     ollama_base_url: str = "http://127.0.0.1:11434"
@@ -82,8 +82,8 @@ class Settings(BaseSettings):
     # Groq Free Tier (Primary / Failover for Render)
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_model: str = "qwen/qwen3.8-27b"
-    groq_fallback_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b"
+    groq_model: str = "openai/gpt-oss-20b"
+    groq_fallback_models: str = "qwen/qwen3.8-27b,openai/gpt-oss-120b"
     groq_timeout_seconds: float = 20.0
 
     # Portfolio & Owner Metadata

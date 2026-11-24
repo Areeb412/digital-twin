@@ -361,7 +361,11 @@ class Director {
     };
 
     for (const fn of this.subscribers) {
-      fn(this.state);
+      try {
+        fn(this.state);
+      } catch (err) {
+        console.error('Director subscriber error:', err);
+      }
     }
   }
 }

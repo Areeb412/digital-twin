@@ -91,3 +91,30 @@ def test_tools_validation_consent_and_dedupe(isolated_db, monkeypatch):
     with get_db_session() as db:
         assert db.scalar(select(func.count(ContactSubmission.id))) == 1
         assert db.scalar(select(func.count(ToolExecutionLog.id))) >= 4
+
+
+def test_smart_router_separates_direct_and_rag_intents(isolated_db):
+    from app.agent.orchestrator import AgentOrchestrator
+
+    with get_db_session() as db:
+        orch = AgentOrchestrator(db)
+
+        intro_plan = orch.plan_turn("Hi, who are you and what do you do?", session_id="router-test-1")
+        assert intro_plan.mode == "direct"
+        assert intro_plan.tool_calls == []
+
+        cv_plan = orch.plan_turn("Can I download your CV?", session_id="router-test-1")
+        assert cv_plan.mode == "direct"
+        assert cv_plan.tool_calls == [("download_cv", {})]
+
+        proj_plan = orch.plan_turn(
+            "Walk me through STZ Admin Portal's architecture",
+            session_id="router-test-1",
+        )
+        assert proj_plan.mode == "rag"
+        assert proj_plan.matched_project == "STZ Admin Portal"
+        assert proj_plan.tool_calls == [("get_project_details", {"project_name": "STZ Admin Portal"})]
+
+        rag_plan = orch.plan_turn("What is RAG and how do you design it?", session_id="router-test-1")
+        assert rag_plan.mode == "rag"
+        assert len(rag_plan.tool_calls) >= 1

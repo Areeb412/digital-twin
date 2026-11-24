@@ -104,6 +104,7 @@ class LLMProvider:
         models: list[str],
         timeout_seconds: float,
         messages: list[dict[str, str]],
+        max_tokens: int = 1024,
     ) -> tuple[str, str] | None:
         url = f"{base_url.rstrip('/')}/chat/completions"
         headers = self._openai_headers(provider, api_key)
@@ -118,7 +119,7 @@ class LLMProvider:
                             "model": model,
                             "messages": messages,
                             "temperature": 0.25,
-                            "max_tokens": 1024,
+                            "max_tokens": max_tokens,
                         },
                     )
                     resp.raise_for_status()
@@ -163,9 +164,20 @@ class LLMProvider:
             logger.warning("Ollama generation failed (%s); trying next.", type(exc).__name__)
         return None
 
-    def generate(self, messages: list[dict[str, str]]) -> tuple[str, str]:
+    def _ordered_providers(self, prefer_fast: bool) -> list[str]:
+        order = list(self.settings.provider_order_list)
+        if prefer_fast and self.settings.has_groq_key and "groq" in order:
+            order = ["groq"] + [p for p in order if p != "groq"]
+        return order
+
+    def generate(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 1024,
+        prefer_fast: bool = False,
+    ) -> tuple[str, str]:
         """Try configured free LLM providers in order with automatic failover."""
-        for provider in self.settings.provider_order_list:
+        for provider in self._ordered_providers(prefer_fast):
             if provider == "openrouter" and self.settings.has_openrouter_key:
                 res = self._generate_openai_compat(
                     provider="openrouter",
@@ -174,6 +186,7 @@ class LLMProvider:
                     models=self.settings.openrouter_model_chain,
                     timeout_seconds=self.settings.openrouter_timeout_seconds,
                     messages=messages,
+                    max_tokens=max_tokens,
                 )
                 if res:
                     return res
@@ -185,6 +198,7 @@ class LLMProvider:
                     models=self.settings.groq_model_chain,
                     timeout_seconds=self.settings.groq_timeout_seconds,
                     messages=messages,
+                    max_tokens=max_tokens,
                 )
                 if res:
                     return res
@@ -203,6 +217,7 @@ class LLMProvider:
         model: str,
         timeout_seconds: float,
         messages: list[dict[str, str]],
+        max_tokens: int = 1024,
     ) -> AsyncIterator[tuple[str, str]]:
         url = f"{base_url.rstrip('/')}/chat/completions"
         headers = self._openai_headers(provider, api_key)
@@ -218,7 +233,7 @@ class LLMProvider:
                     "model": model,
                     "messages": messages,
                     "temperature": 0.25,
-                    "max_tokens": 1024,
+                    "max_tokens": max_tokens,
                     "stream": True,
                 },
             ) as resp:
@@ -282,9 +297,14 @@ class LLMProvider:
                     if payload.get("done"):
                         break
 
-    async def stream_generate(self, messages: list[dict[str, str]]) -> AsyncIterator[tuple[str, str]]:
+    async def stream_generate(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 1024,
+        prefer_fast: bool = False,
+    ) -> AsyncIterator[tuple[str, str]]:
         """Stream tokens across configured providers with automatic zero-token failover."""
-        for provider in self.settings.provider_order_list:
+        for provider in self._ordered_providers(prefer_fast):
             if provider == "openrouter" and self.settings.has_openrouter_key:
                 for model in self.settings.openrouter_model_chain:
                     yielded = False
@@ -296,6 +316,7 @@ class LLMProvider:
                             model=model,
                             timeout_seconds=self.settings.openrouter_timeout_seconds,
                             messages=messages,
+                            max_tokens=max_tokens,
                         ):
                             yielded = True
                             yield chunk
@@ -321,6 +342,7 @@ class LLMProvider:
                             model=model,
                             timeout_seconds=self.settings.groq_timeout_seconds,
                             messages=messages,
+                            max_tokens=max_tokens,
                         ):
                             yielded = True
                             yield chunk

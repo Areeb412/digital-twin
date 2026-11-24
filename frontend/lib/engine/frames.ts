@@ -16,11 +16,16 @@ export interface FrameManifest {
 
 type Listener = (loaded: number, total: number, progress: number) => void;
 
+export function isValidImage(img: HTMLImageElement | null | undefined): img is HTMLImageElement {
+  return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+}
+
 class FrameStore {
   manifest: FrameManifest | null = null;
   frames: (HTMLImageElement | null)[] = [];
   loadedCount = 0;
   readyCount = 0;
+  version = 0;
   isReady = false;
   private listeners = new Set<Listener>();
   private readyResolvers: (() => void)[] = [];
@@ -75,6 +80,7 @@ class FrameStore {
       const manifest: FrameManifest = await resp.json();
       this.manifest = manifest;
       this.frames = new Array(manifest.count).fill(null);
+      this.version += 1;
 
       const isMobile = window.innerWidth < 820;
       const folder = isMobile ? 'sm' : 'lg';
@@ -106,11 +112,10 @@ class FrameStore {
       const concurrency = 10;
       let cursor = 0;
 
-      const loadOne = async (idx: number) => {
-        const padded = String(idx).padStart(3, '0');
+      const tryLoadImage = async (src: string): Promise<HTMLImageElement | null> => {
         const img = new Image();
         img.decoding = 'async';
-        img.src = `/frames/${folder}/f${padded}.webp`;
+        img.src = src;
         try {
           await img.decode();
         } catch {
@@ -120,8 +125,26 @@ class FrameStore {
             img.onerror = () => res();
           });
         }
-        this.frames[idx] = img;
-        this.loadedCount += 1;
+        return isValidImage(img) ? img : null;
+      };
+
+      const loadOne = async (idx: number) => {
+        const padded = String(idx).padStart(3, '0');
+        const baseSrc = `/frames/${folder}/f${padded}.webp`;
+        let validImg: HTMLImageElement | null = null;
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const src = attempt === 0 ? baseSrc : `${baseSrc}?r=${attempt}`;
+          validImg = await tryLoadImage(src);
+          if (validImg) break;
+          await new Promise((res) => setTimeout(res, 350));
+        }
+
+        if (validImg) {
+          this.frames[idx] = validImg;
+          this.loadedCount += 1;
+          this.version += 1;
+        }
         this.emit();
       };
 
@@ -145,20 +168,30 @@ class FrameStore {
 
   getFrameInShot(frameIdx: number, shotIndex: number): HTMLImageElement | null {
     const shot = this.getShot(shotIndex);
-    if (!shot) return this.frames[frameIdx] ?? null;
+    if (!shot) {
+      const direct = this.frames[frameIdx];
+      if (isValidImage(direct)) return direct;
+      if (isValidImage(this.frames[0])) return this.frames[0];
+      return this.frames.find((f) => isValidImage(f)) ?? null;
+    }
+
     const clamped = Math.max(shot.from, Math.min(shot.to, frameIdx));
-    if (this.frames[clamped]) return this.frames[clamped];
+    const exact = this.frames[clamped];
+    if (isValidImage(exact)) return exact;
 
     let bestOffset = 1;
     const maxSpan = shot.to - shot.from;
     while (bestOffset <= maxSpan) {
       const right = clamped + bestOffset;
-      if (right <= shot.to && this.frames[right]) return this.frames[right];
+      if (right <= shot.to && isValidImage(this.frames[right])) return this.frames[right];
       const left = clamped - bestOffset;
-      if (left >= shot.from && this.frames[left]) return this.frames[left];
+      if (left >= shot.from && isValidImage(this.frames[left])) return this.frames[left];
       bestOffset++;
     }
-    return null;
+
+    // Fallback across all loaded frames if this shot hasn't finished loading yet
+    if (isValidImage(this.frames[0])) return this.frames[0];
+    return this.frames.find((f) => isValidImage(f)) ?? null;
   }
 }
 

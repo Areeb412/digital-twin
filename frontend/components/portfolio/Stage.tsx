@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { SCENES, director, type DirectorState } from '@/lib/engine/director';
-import { frameStore } from '@/lib/engine/frames';
+import { frameStore, isValidImage } from '@/lib/engine/frames';
 
 export function Stage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,7 +25,35 @@ export function Stage() {
       mouseNormX = (ev.clientX / vw) * 2 - 1;
       mouseNormY = (ev.clientY / vh) * 2 - 1;
     };
+    const onForceRedraw = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        lastKey = '';
+      }
+    };
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.addEventListener('visibilitychange', onForceRedraw);
+    window.addEventListener('pageshow', onForceRedraw);
+
+    const drawSafeImage = (
+      img: HTMLImageElement | null,
+      dx: number,
+      dy: number,
+      dw: number,
+      dh: number,
+      alpha: number,
+    ): boolean => {
+      if (!isValidImage(img)) return false;
+      try {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+        return true;
+      } catch {
+        ctx.restore();
+        return false;
+      }
+    };
 
     const drawShotFrame = (
       shotIndex: number,
@@ -36,9 +64,9 @@ export function Stage() {
       vh: number,
       shiftX: number,
       baseAlpha: number,
-    ) => {
+    ): boolean => {
       const shot = frameStore.getShot(shotIndex);
-      if (!shot) return;
+      if (!shot) return false;
 
       const f0 = Math.max(shot.from, Math.min(shot.to, Math.floor(frameValue)));
       const f1 = Math.min(shot.to, f0 + 1);
@@ -68,22 +96,15 @@ export function Stage() {
       const dh = bh * scale;
 
       const img0 = frameStore.getFrameInShot(f0, shotIndex);
-      if (img0) {
-        ctx.save();
-        ctx.globalAlpha = baseAlpha;
-        ctx.drawImage(img0, dx, dy, dw, dh);
-        ctx.restore();
-      }
+      let drawn = drawSafeImage(img0, dx, dy, dw, dh, baseAlpha);
 
       if (frac > 0.01 && f1 !== f0) {
         const img1 = frameStore.getFrameInShot(f1, shotIndex);
         if (img1 && img1 !== img0) {
-          ctx.save();
-          ctx.globalAlpha = baseAlpha * frac;
-          ctx.drawImage(img1, dx, dy, dw, dh);
-          ctx.restore();
+          drawn = drawSafeImage(img1, dx, dy, dw, dh, baseAlpha * frac) || drawn;
         }
       }
+      return drawn;
     };
 
     const unsub = director.subscribe((state: DirectorState) => {
@@ -94,6 +115,7 @@ export function Stage() {
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
+        lastKey = '';
       }
 
       const targetPx = mouseNormX * 14;
@@ -101,10 +123,28 @@ export function Stage() {
       parallaxX += (targetPx - parallaxX) * 0.06;
       parallaxY += (targetPy - parallaxY) * 0.06;
 
+      if (!frameStore.manifest) {
+        // Draw f000 fallback if preloaded before manifest finishes parsing; do not cache lastKey
+        const f0Fallback = frameStore.frames[0] ?? null;
+        if (isValidImage(f0Fallback)) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+          const scale = vw < 820 ? (vh * 0.74) / 900 : (vh * state.k) / 900;
+          const dw = 1600 * scale;
+          const dh = 900 * scale;
+          const dx = (vw < 820 ? 0.5 : state.x) * vw - dw * 0.5;
+          const dy = vh - dh;
+          drawSafeImage(f0Fallback, dx, dy, dw, dh, 1);
+        }
+        return;
+      }
+
       const key = [
         vw,
         vh,
         dpr,
+        frameStore.manifest ? 1 : 0,
+        frameStore.version,
         state.loadedCount,
         state.activeIndex,
         state.currentFrame.toFixed(3),
@@ -114,14 +154,12 @@ export function Stage() {
       ].join('|');
 
       if (key === lastKey) return;
-      lastKey = key;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
 
-      if (!frameStore.manifest) return;
-
       const { blade } = state;
+      let painted = false;
 
       if (blade.active) {
         const prevScene = SCENES[Math.max(0, state.activeIndex - 1)];
@@ -137,16 +175,17 @@ export function Stage() {
         ctx.lineTo(e - skew, vh);
         ctx.closePath();
         ctx.clip();
-        drawShotFrame(
-          prevScene.shotIndex,
-          blade.outFrame,
-          prevScene.x,
-          prevScene.k,
-          vw,
-          vh,
-          60 * t,
-          1 - 0.35 * t,
-        );
+        painted =
+          drawShotFrame(
+            prevScene.shotIndex,
+            blade.outFrame,
+            prevScene.x,
+            prevScene.k,
+            vw,
+            vh,
+            60 * t,
+            1 - 0.35 * t,
+          ) || painted;
         ctx.restore();
 
         // Incoming shot: clipped to the polygon to the LEFT of the blade
@@ -158,16 +197,17 @@ export function Stage() {
         ctx.lineTo(0, vh);
         ctx.closePath();
         ctx.clip();
-        drawShotFrame(
-          currScene.shotIndex,
-          blade.inFrame,
-          currScene.x,
-          currScene.k,
-          vw,
-          vh,
-          -60 * (1 - t),
-          1,
-        );
+        painted =
+          drawShotFrame(
+            currScene.shotIndex,
+            blade.inFrame,
+            currScene.x,
+            currScene.k,
+            vw,
+            vh,
+            -60 * (1 - t),
+            1,
+          ) || painted;
         ctx.restore();
 
         // 90px gradient trail behind the blade + 3px glowing blade line
@@ -202,7 +242,7 @@ export function Stage() {
         ctx.stroke();
         ctx.restore();
       } else {
-        drawShotFrame(
+        painted = drawShotFrame(
           state.currentShotIndex,
           state.currentFrame,
           state.x,
@@ -213,10 +253,16 @@ export function Stage() {
           1,
         );
       }
+
+      if (painted) {
+        lastKey = key;
+      }
     });
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('visibilitychange', onForceRedraw);
+      window.removeEventListener('pageshow', onForceRedraw);
       unsub();
     };
   }, []);

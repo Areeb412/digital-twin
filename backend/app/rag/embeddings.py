@@ -6,6 +6,7 @@ import hashlib
 import logging
 import math
 import re
+import time
 from typing import Sequence
 
 import httpx
@@ -16,6 +17,8 @@ from app.config import get_settings
 logger = logging.getLogger("twin.embeddings")
 
 TOKEN_PATTERN = re.compile(r"[a-z0-9_+#.-]+")
+_OLLAMA_COOLDOWN_UNTIL: dict[str, float] = {}
+_OLLAMA_COOLDOWN_SECONDS = 300.0
 
 
 def normalize_vector(values: Sequence[float], dim: int = 768) -> list[float]:
@@ -66,14 +69,21 @@ class EmbeddingService:
             return [], self.settings.ollama_embed_model
 
         dim = self.settings.embedding_dimensions
-        if self._ollama_offline:
+        base_url = self.settings.ollama_base_url.rstrip("/")
+
+        if (
+            self.settings.environment.lower() == "production"
+            and ("127.0.0.1" in base_url or "localhost" in base_url)
+        ):
             return [deterministic_hash_embedding(t, dim=dim) for t in texts], f"fallback-hash-{dim}"
 
-        base_url = self.settings.ollama_base_url.rstrip("/")
+        if self._ollama_offline or time.monotonic() < _OLLAMA_COOLDOWN_UNTIL.get(base_url, 0.0):
+            return [deterministic_hash_embedding(t, dim=dim) for t in texts], f"fallback-hash-{dim}"
+
         model = self.settings.ollama_embed_model
 
         try:
-            with httpx.Client(timeout=httpx.Timeout(30.0, connect=2.0)) as client:
+            with httpx.Client(timeout=httpx.Timeout(6.0, connect=1.5)) as client:
                 # Ollama /api/embed supports batch input
                 resp = client.post(
                     f"{base_url}/api/embed",
@@ -97,6 +107,7 @@ class EmbeddingService:
                 return vectors, model
         except Exception as exc:
             self._ollama_offline = True
+            _OLLAMA_COOLDOWN_UNTIL[base_url] = time.monotonic() + _OLLAMA_COOLDOWN_SECONDS
             logger.warning(
                 "Ollama embeddings unavailable (%s). Using deterministic offline hash vectors.",
                 exc,

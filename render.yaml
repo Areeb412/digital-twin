@@ -15,7 +15,7 @@ services:
       - key: ALLOW_SQLITE_FALLBACK
         value: "false"
       - key: LLM_PROVIDER_ORDER
-        value: openrouter,groq,ollama
+        value: groq,openrouter,ollama
       - key: ENABLE_OPENROUTER_FALLBACK
         value: "true"
       - key: OPENROUTER_FREE_MODEL
@@ -23,9 +23,9 @@ services:
       - key: OPENROUTER_FALLBACK_MODELS
         value: openrouter/free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free
       - key: GROQ_MODEL
-        value: qwen/qwen3.8-27b
+        value: openai/gpt-oss-20b
       - key: GROQ_FALLBACK_MODELS
-        value: openai/gpt-oss-120b,openai/gpt-oss-20b
+        value: qwen/qwen3.8-27b,openai/gpt-oss-120b
       - key: BOOKING_LINK
         value: https://api.leadconnectorhq.com/widget/bookings/areeb-sajid-ai-discovery
       - key: CORS_ORIGINS
