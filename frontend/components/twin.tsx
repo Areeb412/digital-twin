@@ -11,6 +11,7 @@ import {
   User,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { PERSONAL } from '@/lib/constants';
 
@@ -46,6 +47,7 @@ interface TwinProps {
   starterPrompts?: string[];
   initialPrompt?: string | null;
   onInitialPromptConsumed?: () => void;
+  onClose?: () => void;
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -138,7 +140,7 @@ function renderMessageContent(content: string, isUserBubble: boolean): React.Rea
                   isUserBubble ? 'bg-white' : 'bg-[#ff1f1f]'
                 }`}
               />
-              <p className="min-w-0 text-[13.5px] leading-6 text-inherit">
+              <p className="min-w-0 text-[14px] leading-[1.65] text-inherit">
                 {renderInlineMarkdown(trimmed.slice(2), isUserBubble)}
               </p>
             </div>
@@ -146,7 +148,7 @@ function renderMessageContent(content: string, isUserBubble: boolean): React.Rea
         }
 
         return (
-          <p key={`line-${index}`} className="text-[13.5px] leading-6 text-inherit">
+          <p key={`line-${index}`} className="text-[14px] leading-[1.65] text-inherit">
             {renderInlineMarkdown(trimmed, isUserBubble)}
           </p>
         );
@@ -156,11 +158,12 @@ function renderMessageContent(content: string, isUserBubble: boolean): React.Rea
 }
 
 export default function Twin({
-  title = "Areeb's AI Digital Twin",
-  subtitle = 'Agentic RAG · Hybrid Search & Verified Citations',
+  title = "AREEB'S DIGITAL TWIN",
+  subtitle = 'Agentic RAG · Verified Citations',
   starterPrompts = [],
   initialPrompt = null,
   onInitialPromptConsumed,
+  onClose,
 }: TwinProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -567,16 +570,40 @@ export default function Twin({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[22px] border border-black/10 bg-[#fafafa]">
-      {/* Sub-header status bar matching portfolio editorial aesthetic */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/8 bg-white px-4 py-3 sm:px-5">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#5e5e5e]">
-            <span className="font-semibold text-[#ff1f1f]">{title}</span> · {subtitle}
-          </p>
+    <div className="flex h-full flex-col overflow-hidden bg-white">
+      {/* Pinned non-scrolling Twin Identity Header */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-black/8 bg-white px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
+          <div className="relative shrink-0" data-testid="twin-pinned-avatar">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/avatar-circle.png"
+              alt="Muhammad Rana Areeb Sajid"
+              className="h-11 w-11 rounded-full object-cover ring-2 ring-[#ff1f1f]/20 shadow-[0_12px_28px_-10px_rgba(255,31,31,0.45)] sm:h-16 sm:w-16"
+            />
+            <span
+              className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#ff1f1f] sm:right-0.5 sm:bottom-0.5 sm:h-3.5 sm:w-3.5"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#5e5e5e] sm:text-[10px]">
+              <span className="font-semibold text-[#ff1f1f]">(AI)</span> — {subtitle}
+            </p>
+            <h3 className="twin-anton truncate text-[18px] leading-none tracking-[0.01em] text-[#0d0d0d] uppercase sm:text-[26px]">
+              {title === "AREEB'S DIGITAL TWIN" ? (
+                <>
+                  AREEB&apos;S <span className="text-[#ff1f1f]">DIGITAL TWIN</span>
+                </>
+              ) : (
+                title
+              )}
+            </h3>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <span
             className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f6f6f6] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#0d0d0d]"
             data-testid="twin-status-badge"
@@ -586,7 +613,7 @@ export default function Twin({
             ) : (
               <WifiOff className="h-3 w-3 text-[#5e5e5e]" />
             )}
-            {backendHealth.label}
+            <span className="hidden sm:inline">{backendHealth.label}</span>
           </span>
 
           {messages.length > 0 && (
@@ -598,40 +625,46 @@ export default function Twin({
               data-testid="twin-new-chat"
             >
               <RotateCcw className="h-3 w-3" />
-              Reset
+              <span className="hidden sm:inline">Reset</span>
+            </button>
+          )}
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/12 bg-[#f8f8f9] text-[#0d0d0d] transition-colors hover:border-[#ff1f1f] hover:bg-[#ff1f1f] hover:text-white"
+              data-testid="twin-close"
+              aria-label="Close AI Digital Twin"
+            >
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Scrollable conversation stage */}
+      {/* Spacious independently scrollable conversation stage */}
       <div
         ref={messagesContainerRef}
-        className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_85%_10%,rgba(255,31,31,0.06),transparent_48%),linear-gradient(180deg,#ffffff,#f7f7f8)] p-4 sm:p-5"
+        data-lenis-prevent
+        className="flex-1 min-h-0 space-y-5 overflow-y-auto overscroll-contain bg-[radial-gradient(circle_at_85%_10%,rgba(255,31,31,0.05),transparent_48%),linear-gradient(180deg,#ffffff,#f7f7f8)] px-5 py-6 sm:px-7 sm:py-6"
         data-testid="twin-messages"
       >
         {messages.length === 0 && (
-          <div className="mx-auto max-w-xl py-2 text-center sm:py-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/avatar-circle.png"
-              alt="Areeb Sajid"
-              className="mx-auto mb-3.5 h-20 w-20 rounded-full object-cover shadow-[0_14px_34px_-10px_rgba(255,31,31,0.38)]"
-            />
-
+          <div className="mx-auto max-w-xl py-4 text-center sm:py-8">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#ff1f1f]">
               (AI) — Ask Me Anything
             </p>
-            <h4 className="twin-anton mt-1 text-[26px] leading-none tracking-[-0.01em] text-[#0d0d0d] uppercase sm:text-[32px]">
+            <h4 className="twin-anton mt-1.5 text-[28px] leading-none tracking-[-0.01em] text-[#0d0d0d] uppercase sm:text-[34px]">
               HELLO. I&apos;M AREEB&apos;S <span className="text-[#ff1f1f]">DIGITAL TWIN.</span>
             </h4>
-            <p className="mx-auto mt-2.5 max-w-md text-[13.5px] leading-6 text-[#5e5e5e]">
-              Ask about Atlas Enterprise AI, HR Policy Copilot, OmniZoé LMS, role fit, or book an
-              AI Discovery Call and download my CV.
+            <p className="mx-auto mt-3 max-w-lg text-[14px] leading-[1.65] text-[#5e5e5e]">
+              Ask about STZ Admin Portal, OmniZoé VR LMS, Restaurant AI POS, Rastify AI, Atlas
+              Enterprise AI, HR Policy Copilot, or book an AI Discovery Call and download my CV.
             </p>
 
             {starterPrompts.length > 0 && (
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                 {starterPrompts.map((prompt) => (
                   <button
                     key={prompt}
@@ -640,7 +673,7 @@ export default function Twin({
                       void sendMessage(prompt);
                     }}
                     disabled={isLoading}
-                    className="rounded-full border border-black/12 bg-white px-3.5 py-2 text-[12px] font-medium text-[#0d0d0d] shadow-[0_4px_14px_-6px_rgba(13,13,13,0.12)] transition hover:border-[#ff1f1f] hover:bg-[#ff1f1f] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-full border border-black/12 bg-white px-4 py-2 text-[12.5px] font-medium text-[#0d0d0d] shadow-[0_4px_14px_-6px_rgba(13,13,13,0.12)] transition hover:border-[#ff1f1f] hover:bg-[#ff1f1f] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                     data-testid={`twin-starter-${prompt.slice(0, 16)}`}
                   >
                     {prompt}
@@ -668,7 +701,7 @@ export default function Twin({
               )}
 
               <div
-                className={`max-w-[84%] rounded-[20px] px-4 py-3 sm:max-w-[78%] ${
+                className={`max-w-[84%] rounded-[20px] px-4.5 py-3.5 sm:max-w-[78%] ${
                   isUser
                     ? 'bg-[#ff1f1f] text-white shadow-[0_12px_28px_-10px_rgba(255,31,31,0.55)]'
                     : 'border border-black/10 bg-white text-[#222222] shadow-[0_10px_28px_-14px_rgba(13,13,13,0.14)]'
@@ -835,7 +868,7 @@ export default function Twin({
       </div>
 
       {/* Bottom quick-action bar & composer */}
-      <div className="border-t border-black/8 bg-white p-3 sm:p-4">
+      <div className="shrink-0 border-t border-black/8 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="mb-2.5 flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -883,7 +916,7 @@ export default function Twin({
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={handleKeyPress}
-            placeholder="Ask about Atlas, HR Policy Copilot, OmniZoé, or role fit..."
+            placeholder="Ask about STZ, Restaurant AI POS, Rastify, OmniZoé, or role fit..."
             className="flex-1 rounded-full border border-black/14 bg-[#f7f7f8] px-4 py-2.5 text-[13.5px] text-[#0d0d0d] placeholder:text-[#7a7a7a] focus:border-[#ff1f1f] focus:bg-white focus:outline-none"
             disabled={isLoading}
             autoFocus

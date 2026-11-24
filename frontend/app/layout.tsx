@@ -25,6 +25,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preload" href="/frames/manifest.json" as="fetch" crossOrigin="anonymous" />
+        <link rel="preload" href="/frames/lg/f000.webp" as="image" media="(min-width: 820px)" />
+        <link rel="preload" href="/frames/sm/f000.webp" as="image" media="(max-width: 819px)" />
+      </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

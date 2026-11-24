@@ -106,7 +106,7 @@ export function Preloader() {
       tl.to([topLineRef.current, bottomLineRef.current], {
         yPercent: -110,
         opacity: 0,
-        duration: 0.45,
+        duration: 0.22,
         ease: 'power3.in',
       })
         .to(
@@ -114,10 +114,10 @@ export function Preloader() {
           {
             opacity: 0,
             scale: 0.96,
-            duration: 0.35,
+            duration: 0.2,
             ease: 'power2.in',
           },
-          '<0.05',
+          '<0.03',
         )
         .add(() => {
           director.emitIntro();
@@ -126,16 +126,16 @@ export function Preloader() {
           topHalfRef.current,
           {
             yPercent: -100,
-            duration: 1.2,
+            duration: 0.55,
             ease: 'expo.inOut',
           },
-          '>-0.05',
+          '>-0.02',
         )
         .to(
           bottomHalfRef.current,
           {
             yPercent: 100,
-            duration: 1.2,
+            duration: 0.55,
             ease: 'expo.inOut',
           },
           '<',
@@ -147,7 +147,7 @@ export function Preloader() {
       tween?.kill();
       tween = gsap.to(state, {
         val: target,
-        duration: 0.45,
+        duration: 0.2,
         ease: 'power2.out',
         onUpdate: () => {
           if (counterRef.current) {
@@ -167,7 +167,7 @@ export function Preloader() {
       tween?.kill();
       tween = gsap.to(state, {
         val: 100,
-        duration: 0.35,
+        duration: 0.18,
         ease: 'power2.out',
         onUpdate: () => {
           if (counterRef.current) {
@@ -284,8 +284,7 @@ export function Cursor() {
   const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820) {
+    if (typeof window === 'undefined' || window.innerWidth < 820) {
       return;
     }
 
@@ -293,28 +292,81 @@ export function Cursor() {
     let targetY = -100;
     let ringX = -100;
     let ringY = -100;
+    let visible = false;
     let rafId = 0;
 
-    const onMove = (ev: MouseEvent) => {
-      targetX = ev.clientX;
-      targetY = ev.clientY;
+    const showCursor = () => {
+      if (!visible) {
+        visible = true;
+        document.body.classList.add('has-custom-cursor');
+        if (dotRef.current) dotRef.current.style.opacity = '1';
+        if (ringRef.current) ringRef.current.style.opacity = '1';
+      }
+    };
+
+    const hideCursor = () => {
+      visible = false;
+      document.body.classList.remove('has-custom-cursor');
+      if (dotRef.current) dotRef.current.style.opacity = '0';
+      if (ringRef.current) ringRef.current.style.opacity = '0';
+    };
+
+    const updateFromPointer = (clientX: number, clientY: number, elTarget: EventTarget | null) => {
+      if (window.innerWidth < 820) {
+        hideCursor();
+        return;
+      }
+
+      targetX = clientX;
+      targetY = clientY;
+      if (!visible) {
+        ringX = targetX;
+        ringY = targetY;
+      }
+      showCursor();
+
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
       }
 
-      const target = (ev.target as HTMLElement | null)?.closest('[data-cursor]') as
-        | HTMLElement
-        | null;
+      const rawEl = elTarget as HTMLElement | null;
+      const cursorTarget = rawEl?.closest('[data-cursor]') as HTMLElement | null;
+      const interactiveTarget = rawEl?.closest('a, button') as HTMLElement | null;
+
       if (ringRef.current && labelRef.current) {
-        if (target) {
-          const txt = target.getAttribute('data-cursor') || 'Go';
+        if (cursorTarget) {
+          const txt = cursorTarget.getAttribute('data-cursor') || 'Go';
           ringRef.current.classList.add('is-active');
+          ringRef.current.classList.remove('is-hover');
+          dotRef.current?.classList.add('is-hidden');
           labelRef.current.textContent = txt;
-        } else {
+        } else if (interactiveTarget) {
           ringRef.current.classList.remove('is-active');
+          ringRef.current.classList.add('is-hover');
+          dotRef.current?.classList.remove('is-hidden');
+          labelRef.current.textContent = '';
+        } else {
+          ringRef.current.classList.remove('is-active', 'is-hover');
+          dotRef.current?.classList.remove('is-hidden');
           labelRef.current.textContent = '';
         }
       }
+    };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      if (ev.pointerType === 'touch') {
+        hideCursor();
+        return;
+      }
+      updateFromPointer(ev.clientX, ev.clientY, ev.target);
+    };
+
+    const onMouseMove = (ev: MouseEvent) => {
+      updateFromPointer(ev.clientX, ev.clientY, ev.target);
+    };
+
+    const onTouchStart = () => {
+      hideCursor();
     };
 
     const tick = () => {
@@ -326,11 +378,18 @@ export function Cursor() {
       rafId = requestAnimationFrame(tick);
     };
 
-    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.documentElement.addEventListener('mouseleave', hideCursor);
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('touchstart', onTouchStart);
+      document.documentElement.removeEventListener('mouseleave', hideCursor);
+      document.body.classList.remove('has-custom-cursor');
       cancelAnimationFrame(rafId);
     };
   }, []);

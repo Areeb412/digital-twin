@@ -30,12 +30,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  @media (pointer: fine) and (min-width: 820px) {
-    body {
-      cursor: none;
-    }
-    a,
-    button {
+  @media (min-width: 820px) {
+    body.has-custom-cursor:not(.twin-open),
+    body.has-custom-cursor:not(.twin-open) a,
+    body.has-custom-cursor:not(.twin-open) button {
       cursor: none;
     }
     body.twin-open,
@@ -419,8 +417,8 @@ body.twin-open .cursor-ring {
   display: none;
 }
 
-@media (pointer: fine) and (min-width: 820px) {
-  .cursor-dot {
+@media (min-width: 820px) {
+  body.has-custom-cursor .cursor-dot {
     display: block;
     position: fixed;
     left: 0;
@@ -432,10 +430,16 @@ body.twin-open .cursor-ring {
     border: 1.5px solid #ffffff;
     z-index: 94;
     pointer-events: none;
+    opacity: 0;
     transform: translate3d(-100px, -100px, 0);
+    transition: opacity 0.18s ease;
   }
 
-  .cursor-ring {
+  body.has-custom-cursor .cursor-dot.is-hidden {
+    opacity: 0 !important;
+  }
+
+  body.has-custom-cursor .cursor-ring {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -449,22 +453,31 @@ body.twin-open .cursor-ring {
     background: transparent;
     z-index: 93;
     pointer-events: none;
+    opacity: 0;
     transform: translate3d(-100px, -100px, 0);
     transition:
       width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
       height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
       background 0.24s ease,
-      border-color 0.24s ease;
+      border-color 0.24s ease,
+      opacity 0.18s ease;
   }
 
-  .cursor-ring.is-active {
+  body.has-custom-cursor .cursor-ring.is-hover {
+    width: 56px;
+    height: 56px;
+    border-color: var(--red);
+    background: rgba(255, 31, 31, 0.08);
+  }
+
+  body.has-custom-cursor .cursor-ring.is-active {
     width: 92px;
     height: 92px;
     background: var(--red);
     border-color: var(--red);
   }
 
-  .cursor-label {
+  body.has-custom-cursor .cursor-label {
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.05em;

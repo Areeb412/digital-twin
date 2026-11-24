@@ -29,7 +29,7 @@ class FrameStore {
   onProgress(fn: Listener): () => void {
     this.listeners.add(fn);
     const total = this.manifest?.count ?? 240;
-    const target = Math.max(1, Math.ceil(total * 0.25));
+    const target = Math.min(10, Math.max(1, total));
     fn(this.loadedCount, total, Math.min(1, this.loadedCount / target));
     return () => {
       this.listeners.delete(fn);
@@ -43,17 +43,22 @@ class FrameStore {
     });
   }
 
+  private markReady(): void {
+    if (this.isReady) return;
+    this.isReady = true;
+    for (const res of this.readyResolvers) res();
+    this.readyResolvers = [];
+  }
+
   private emit(): void {
     const total = this.manifest?.count ?? 240;
-    const target = Math.max(1, Math.ceil(total * 0.25));
+    const target = Math.min(10, Math.max(1, total));
     const progress = Math.min(1, this.loadedCount / target);
     for (const fn of this.listeners) {
       fn(this.loadedCount, total, progress);
     }
     if (!this.isReady && this.loadedCount >= target) {
-      this.isReady = true;
-      for (const res of this.readyResolvers) res();
-      this.readyResolvers = [];
+      this.markReady();
     }
   }
 
@@ -61,68 +66,76 @@ class FrameStore {
     if (this.started || typeof window === 'undefined') return;
     this.started = true;
 
-    const resp = await fetch('/frames/manifest.json');
-    const manifest: FrameManifest = await resp.json();
-    this.manifest = manifest;
-    this.frames = new Array(manifest.count).fill(null);
+    const safetyTimer = window.setTimeout(() => {
+      this.markReady();
+    }, 2200);
 
-    const isMobile = window.innerWidth < 820;
-    const folder = isMobile ? 'sm' : 'lg';
+    try {
+      const resp = await fetch('/frames/manifest.json');
+      const manifest: FrameManifest = await resp.json();
+      this.manifest = manifest;
+      this.frames = new Array(manifest.count).fill(null);
 
-    // Load shot boundaries first, then stride 8 -> 4 -> 2 -> 1
-    const order: number[] = [];
-    const seen = new Set<number>();
-    const pushIdx = (idx: number) => {
-      if (idx >= 0 && idx < manifest.count && !seen.has(idx)) {
-        seen.add(idx);
-        order.push(idx);
+      const isMobile = window.innerWidth < 820;
+      const folder = isMobile ? 'sm' : 'lg';
+
+      // Load opening frame, shot boundaries, and immediate Hero frames first
+      const order: number[] = [];
+      const seen = new Set<number>();
+      const pushIdx = (idx: number) => {
+        if (idx >= 0 && idx < manifest.count && !seen.has(idx)) {
+          seen.add(idx);
+          order.push(idx);
+        }
+      };
+
+      pushIdx(0);
+      for (const shot of manifest.shots) {
+        pushIdx(shot.from);
+        pushIdx(shot.to);
       }
-    };
-
-    for (const shot of manifest.shots) {
-      pushIdx(shot.from);
-      pushIdx(shot.to);
-    }
-    for (const stride of [8, 4, 2, 1]) {
-      for (let i = 0; i < manifest.count; i += stride) {
+      for (let i = 0; i <= 20; i += 2) {
         pushIdx(i);
       }
-    }
-
-    const concurrency = 6;
-    let cursor = 0;
-
-    const loadOne = async (idx: number) => {
-      const padded = String(idx).padStart(3, '0');
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = `/frames/${folder}/f${padded}.webp`;
-      try {
-        await img.decode();
-      } catch {
-        await new Promise<void>((res) => {
-          if (img.complete) return res();
-          img.onload = () => res();
-          img.onerror = () => res();
-        });
+      for (const stride of [8, 4, 2, 1]) {
+        for (let i = 0; i < manifest.count; i += stride) {
+          pushIdx(i);
+        }
       }
-      this.frames[idx] = img;
-      this.loadedCount += 1;
-      this.emit();
-    };
 
-    const worker = async () => {
-      while (cursor < order.length) {
-        const idx = order[cursor++];
-        await loadOne(idx);
-      }
-    };
+      const concurrency = 10;
+      let cursor = 0;
 
-    await Promise.all(Array.from({ length: concurrency }, () => worker()));
-    if (!this.isReady) {
-      this.isReady = true;
-      for (const res of this.readyResolvers) res();
-      this.readyResolvers = [];
+      const loadOne = async (idx: number) => {
+        const padded = String(idx).padStart(3, '0');
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = `/frames/${folder}/f${padded}.webp`;
+        try {
+          await img.decode();
+        } catch {
+          await new Promise<void>((res) => {
+            if (img.complete) return res();
+            img.onload = () => res();
+            img.onerror = () => res();
+          });
+        }
+        this.frames[idx] = img;
+        this.loadedCount += 1;
+        this.emit();
+      };
+
+      const worker = async () => {
+        while (cursor < order.length) {
+          const idx = order[cursor++];
+          await loadOne(idx);
+        }
+      };
+
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      this.markReady();
+    } finally {
+      window.clearTimeout(safetyTimer);
     }
   }
 

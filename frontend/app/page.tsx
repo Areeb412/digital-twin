@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import Twin from '@/components/twin';
 import { TWIN_QUESTION_CHIPS } from '@/lib/constants';
 import { applyManifestToScenes, director } from '@/lib/engine/director';
@@ -17,6 +16,8 @@ import { Skills, SkillsOrbit } from '@/components/portfolio/scenes/Skills';
 import { Awards } from '@/components/portfolio/scenes/Awards';
 import { Contact, ContactBack } from '@/components/portfolio/scenes/Contact';
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 export default function HomePage() {
   const [isTwinOpen, setIsTwinOpen] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
@@ -28,6 +29,8 @@ export default function HomePage() {
     frameStore.start().catch((err) => {
       console.error('Frame loader error:', err);
     });
+    // Silently pre-warm the Render backend while visitor browses the portfolio
+    fetch(`${API_BASE}/health`).catch(() => {});
     const unsub = frameStore.onProgress(() => {
       if (frameStore.manifest) {
         applyManifestToScenes(frameStore.manifest);
@@ -130,10 +133,10 @@ export default function HomePage() {
       <Cursor />
       <Preloader />
 
-      {/* AI Digital Twin Modal — styled to match the editorial white/red/ink portfolio */}
+      {/* AI Digital Twin Modal — unified pinned header & spacious scrollable chat */}
       {isTwinOpen ? (
         <div
-          className="twin-modal-scope fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-3 py-4 backdrop-blur-md sm:px-4 sm:py-6"
+          className="twin-modal-scope fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-3 py-3 backdrop-blur-md sm:px-5 sm:py-5"
           data-lenis-prevent
           data-testid="twin-modal"
         >
@@ -147,51 +150,16 @@ export default function HomePage() {
             role="dialog"
             aria-modal="true"
             aria-label="AI Digital Twin"
-            className="relative z-10 flex h-[min(90vh,840px)] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-black/12 bg-white shadow-[0_38px_110px_-24px_rgba(13,13,13,0.34)] animate-rise-soft"
+            className="relative z-10 flex h-[min(92vh,880px)] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-black/12 bg-white shadow-[0_38px_110px_-24px_rgba(13,13,13,0.34)] animate-rise-soft"
           >
-            <div className="flex items-center justify-between border-b border-black/8 bg-white px-5 py-3.5 sm:px-6">
-              <div className="flex items-center gap-3.5">
-                <div className="relative shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/avatar-circle.png"
-                    alt="Muhammad Rana Areeb Sajid"
-                    className="h-11 w-11 rounded-full object-cover shadow-sm"
-                  />
-                  <span
-                    className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#ff1f1f]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div>
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#5e5e5e]">
-                    <span className="font-semibold text-[#ff1f1f]">(AI)</span> — Conversation Mode
-                  </p>
-                  <h3 className="twin-anton text-[20px] leading-none tracking-[0.01em] text-[#0d0d0d] uppercase sm:text-[24px]">
-                    AREEB&apos;S <span className="text-[#ff1f1f]">DIGITAL TWIN</span>
-                  </h3>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsTwinOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/12 bg-[#f8f8f9] text-[#0d0d0d] transition-colors hover:border-[#ff1f1f] hover:bg-[#ff1f1f] hover:text-white"
-                data-testid="twin-close"
-                aria-label="Close AI Digital Twin"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="min-h-0 flex-1 bg-[#f5f5f6] p-2.5 sm:p-3.5">
-              <Twin
-                title="Areeb's AI Digital Twin"
-                subtitle="Agentic RAG · Hybrid Search & Citations"
-                starterPrompts={TWIN_QUESTION_CHIPS}
-                initialPrompt={pendingPrompt}
-                onInitialPromptConsumed={() => setPendingPrompt(null)}
-              />
-            </div>
+            <Twin
+              title="AREEB'S DIGITAL TWIN"
+              subtitle="Agentic RAG · Verified Citations"
+              starterPrompts={TWIN_QUESTION_CHIPS}
+              initialPrompt={pendingPrompt}
+              onInitialPromptConsumed={() => setPendingPrompt(null)}
+              onClose={() => setIsTwinOpen(false)}
+            />
           </div>
         </div>
       ) : null}
