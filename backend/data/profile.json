@@ -1,0 +1,349 @@
+{
+  "personal": {
+    "full_name": "Muhammad Rana Areeb Sajid",
+    "short_name": "Areeb Sajid",
+    "first_name": "Areeb",
+    "title": "AI/ML Engineer · Generative & Agentic AI",
+    "headline": "AI/ML Engineer | Generative & Agentic AI | RAG, LangGraph, FastAPI",
+    "current_role": "LLM Engineer / AI Engineer at Rasovate",
+    "location": "Sialkot, Pakistan",
+    "location_tag": "Open to remote roles globally",
+    "open_to_remote": true,
+    "email": "areeb.sajid1@gmail.com",
+    "phone": "+92 302 8673727",
+    "linkedin": "https://linkedin.com/in/muhammad-rana-areeb-sajid",
+    "github": "https://github.com/Areeb412",
+    "booking_link": "https://api.leadconnectorhq.com/widget/bookings/areeb-sajid-ai-discovery",
+    "resume_path": "/resume.pdf"
+  },
+  "summary": "AI/ML engineer building Python applications that use LLMs to retrieve evidence, answer questions, and automate workflows through tool calling. Hands-on experience with LangGraph, FastAPI, Docker, and AWS, with an applied ML background in manufacturing computer vision.",
+  "stats": [
+    { "label": "Years applied AI", "value": "3+" },
+    { "label": "Selected systems", "value": "9" },
+    { "label": "Degree honor", "value": "Gold Medal" }
+  ],
+  "role_pillars": [
+    "Agentic RAG",
+    "Multi-Agent LangGraph",
+    "FastAPI · Docker",
+    "Local & Cloud AI"
+  ],
+  "experience": [
+    {
+      "id": "rasovate",
+      "company": "Rasovate",
+      "role": "LLM Engineer / AI Engineer",
+      "period": "Oct 2025 — Present",
+      "location": "Remote",
+      "current": true,
+      "bullets": [
+        "Developed RAG pipelines with LangChain, Pinecone, and OpenAI, using hybrid retrieval and prompt tuning to improve answer grounding.",
+        "Built multi-step LangGraph agents that call tools and integrate with internal APIs, databases, and external SaaS applications through containerized FastAPI services.",
+        "Optimized LLM inference through prompt compression, response caching, and retrieval improvements."
+      ]
+    },
+    {
+      "id": "rastify",
+      "company": "Rastify Ltd",
+      "role": "Co-Founder & Systems Lead",
+      "period": "Feb 2023 — Present",
+      "location": "Sialkot, Pakistan",
+      "current": true,
+      "bullets": [
+        "Automated order management, supplier coordination, and production tracking for an apparel manufacturer serving international clients across the US, UK, EU, Canada, and Australia.",
+        "Applied systems thinking and failure-tolerant workflow design to real-world production operations."
+      ]
+    },
+    {
+      "id": "forward-sport",
+      "company": "Forward Sport Ltd",
+      "role": "Digitalization Executive",
+      "period": "Sep 2022 — Jan 2024",
+      "location": "Sialkot, Pakistan",
+      "current": false,
+      "bullets": [
+        "Deployed YOLOv8 object detection and CNN classifiers for real-time inspection and manufacturing quality control.",
+        "Integrated computer vision pipelines into factory workflows as part of Industry 4.0 digitalization initiatives."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Engineering in Mechatronics",
+      "institution": "University of Wah",
+      "period": "2018 — 2022",
+      "honors": "Gold Medalist (2018 intake)",
+      "highlights": [
+        "Gold Medalist (2018 intake)",
+        "Best Final Year Project"
+      ]
+    }
+  ],
+  "certifications": [
+    "AI FDE: The Forward Deployed Engineer & Agentic AI Architect — Ed Donner (Udemy, Nov 2026, 21.5h, ID: UC-9d050951-0934-42cd-a2d5-303c6cc7f03f)",
+    "Ultimate AWS Certified Developer Associate 2026 (DVA-C02) — Stephane Maarek (Udemy, Jun 2026, 31.5h, ID: UC-146dca9f-ceeb-4ccc-9863-9f8e9e97d9d3)",
+    "AWS AI Practitioner Challenge — Udacity (Jun 2026, cred: 9c9b4f24-37f7-11f1-b822-63b02aafb08e)",
+    "Agentic AI Projects: FastAPI, MCP, AWS Deploy & Gemini 3 — KGP Talkie (Udemy, May 2026, 26.5h, ID: UC-41c928f1-593d-4736-bc3d-8554da92922c)",
+    "Full-Stack AI with Ollama: Llama, DeepSeek, Mistral, QwQ — Instructors School of AI (Udemy, May 2026, ID: UC-f50af20f-c697-4a1b-bc30-5d2540108fb0)",
+    "AI Leader: Generative AI & Agentic AI for Leaders & Founders — Udemy (May 2026, ID: UC-5b2c5908-1267-40f5-84aa-436e038fec90)",
+    "AI Builder: Create Agents, Voice Agents & Automations in n8n — Udemy (May 2026, ID: UC-5b12f383-072c-4ad8-8c1b-4c56845ea7ab)",
+    "AI Coder: Vibe Coder to Agentic Engineer in 3 Weeks — Udemy (Apr 2026, ID: UC-532e1754-e789-4aeb-96f5-292b0ffd20f0)",
+    "AI Engineer Production Track: Deploy LLMs & Agents at Scale — Udemy (Apr 2026, ID: UC-5f34ec5f-160a-4749-a6d0-2e9cd215f9bb)",
+    "AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents — Udemy (Mar 2026, ID: UC-9318958a-6174-4b71-9a24-b0c0bcfe8445)",
+    "AI Engineer Agentic Track: The Complete Agent & MCP Course — Udemy (Feb 2026, ID: UC-222c7bdc-f63f-4a60-ac3a-971012eb4759)",
+    "Applied Data Science Lab — WorldQuant University (Oct 2025, Credly badge)"
+  ],
+  "skill_groups": [
+    {
+      "category": "Generative AI",
+      "icon": "Brain",
+      "items": [
+        "Python",
+        "LangChain",
+        "LangGraph",
+        "RAG",
+        "Prompt Engineering",
+        "Function Calling",
+        "MCP",
+        "OpenAI",
+        "Ollama"
+      ]
+    },
+    {
+      "category": "Agents & Orchestration",
+      "icon": "Workflow",
+      "items": [
+        "LangGraph",
+        "CrewAI",
+        "Multi-Agent Systems",
+        "Tool Calling",
+        "HITL Checkpoints",
+        "n8n",
+        "Agentic Routing"
+      ]
+    },
+    {
+      "category": "Retrieval & Data",
+      "icon": "Database",
+      "items": [
+        "Pinecone",
+        "FAISS",
+        "ChromaDB",
+        "PostgreSQL",
+        "pgvector",
+        "Supabase",
+        "Weaviate",
+        "Hybrid Search"
+      ]
+    },
+    {
+      "category": "Machine Learning",
+      "icon": "ScanEye",
+      "items": [
+        "PyTorch",
+        "TensorFlow",
+        "Hugging Face Transformers",
+        "QLoRA",
+        "YOLOv8",
+        "OpenCV",
+        "Scikit-learn"
+      ]
+    },
+    {
+      "category": "APIs & Deployment",
+      "icon": "Server",
+      "items": [
+        "FastAPI",
+        ".NET 10",
+        "EF Core 10",
+        "Flask",
+        "REST APIs",
+        "Docker",
+        "Nginx",
+        "Playwright",
+        "Git",
+        "GitHub Actions",
+        "AWS (Bedrock, S3, ECR, EC2)"
+      ]
+    },
+    {
+      "category": "Application Integration",
+      "icon": "Layers",
+      "items": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "JavaScript",
+        "Tailwind CSS",
+        "JWT Verification",
+        "Role-Based Access Control"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "stz-admin-portal",
+      "name": "STZ Admin Portal",
+      "status": "completed",
+      "category": "Enterprise Platform",
+      "tagline": "Production-verified .NET 10 modular monolith + 15-module React SPA on PostgreSQL 17",
+      "description": "Built and verified the Sialkot Tannery Zone Admin Portal across 7 backend business modules (.NET 10 LTS, EF Core 10 + Npgsql, PostgreSQL 17 with JSONB + generated FK constraints, HttpOnly cookie sessions, CSRF header checks) and a 15-module React/TypeScript SPA served behind Nginx in Docker.",
+      "architecture": "Modular monolith (STZ.Domain, STZ.Application, STZ.Infrastructure, STZ.Web, 7 business modules, STZ.Api) paired with a React/TypeScript frontend behind Nginx on shared stz-net Docker networking. Verified with 1,308 backend tests, 43/43 backup-restore tests, 86/86 scheduled backup checks, and 57/57 Playwright E2E browser tests.",
+      "outcome": "Complete and production-verified with 1,308 passing backend tests and 57/57 Playwright browser E2E checks.",
+      "stack": [".NET 10", "EF Core 10", "PostgreSQL 17", "React", "TypeScript", "Nginx", "Docker", "Playwright"],
+      "featured": true,
+      "accent": "crimson"
+    },
+    {
+      "id": "omnizoe-lms",
+      "name": "OmniZoé LMS",
+      "status": "completed",
+      "category": "Commercial EdTech & VR SaaS",
+      "tagline": "Bilingual French/English EdTech SaaS + 360° A-Frame/WebXR VR learning platform",
+      "description": "Developed a bilingual French/English EdTech SaaS LMS and 360° VR learning platform for schools, instructors, and learners—supporting 10 quiz question types, assignments, auto-generated ReportLab PDF certificates with public verification, commerce/subscriptions, and 3-role authorization.",
+      "architecture": "React 19 + Tailwind + TipTap + A-Frame VR frontend connected to a FastAPI backend mounting 25 API routers over 26 async SQLAlchemy models on Supabase PostgreSQL, Supabase JWKS JWT verification + RBAC (student, instructor, super_admin), Stripe Checkout webhook fulfillment, and AWS S3 + CloudFront media delivery.",
+      "outcome": "Multi-role bilingual LMS + 360° WebXR classroom enforcing clean API authorization boundaries across all roles.",
+      "stack": ["FastAPI", "React 19", "SQLAlchemy", "Supabase Postgres", "AWS S3", "Stripe", "A-Frame VR", "ReportLab"],
+      "href": "https://github.com/Areeb412/omnizoe",
+      "featured": true,
+      "accent": "sage"
+    },
+    {
+      "id": "restaurant-ai-pos",
+      "name": "Restaurant AI POS",
+      "status": "completed",
+      "category": "Hospitality OS · Voice AI",
+      "tagline": "Full-stack Restaurant OS with AI table voice ordering, AI insights, KDS & BOM inventory",
+      "description": "Engineered a full-stack Restaurant OS on FastAPI, React 19, and PostgreSQL—featuring an AI table voice ordering agent (/api/ai/voice/transcribe, converse, confirm), AI operational insights, automatic recipe BOM inventory deduction, waiter tablet ordering, Kitchen Display System (KDS), 6-role PIN/JWT RBAC, caller ID lookup, vendor payables, and 15 operational reports with CSV export.",
+      "architecture": "FastAPI REST backend with dedicated local PostgreSQL authority (and legacy Supabase opt-in adapter) paired with React 19 + Tailwind/shadcn POS, KDS, Waiter, Admin, and Voice Ordering surfaces.",
+      "outcome": "Resilient local-first PostgreSQL POS/KDS core paired with AI voice ordering and automated BOM inventory costing.",
+      "stack": ["FastAPI", "React 19", "PostgreSQL", "Voice AI", "KDS", "BOM Inventory", "RBAC", "Pytest"],
+      "href": "https://github.com/Areeb412/Resturant-POS",
+      "featured": true,
+      "accent": "amber"
+    },
+    {
+      "id": "rastify-ai",
+      "name": "Rastify AI",
+      "status": "completed",
+      "category": "Apparel Production · Multimodal AI",
+      "tagline": "Apparel manufacturing workflow platform with AI mockups, tech packs, VTO & RFQs",
+      "description": "Built a full-stack apparel production workflow platform for fashion brands and manufacturing teams—combining AI mockups, automated tech packs, Virtual Try-On (VTO), consultant chat, voice calls, and RFQs.",
+      "architecture": "FastAPI backend with native Python authentication, React 19 frontend, MongoDB data storage & background job queue, Redis rate limiting and realtime fan-out, and R2/S3 object storage packaged with Docker Compose and Locust load tests.",
+      "outcome": "Automates fashion brand-to-factory collaboration with AI mockups, VTO, tech packs, RFQs, and real-time workflows.",
+      "stack": ["FastAPI", "React 19", "MongoDB", "Redis", "Cloudflare R2", "AI Virtual Try-On", "Docker", "Locust"],
+      "href": "https://github.com/rareebsajid-bot/Rastify",
+      "featured": true,
+      "accent": "crimson"
+    },
+    {
+      "id": "atlas-enterprise-ai",
+      "name": "Atlas Enterprise AI",
+      "status": "completed",
+      "category": "Enterprise RAG · FDE",
+      "tagline": "Reference RAG assistant over S3 with citations, guardrails, HITL queue & ECR/EC2 CI/CD",
+      "description": "Built a reference RAG assistant over presigned S3 document uploads with source citations, PostgreSQL conversation memory, deterministic input/output guardrails, a human-in-the-loop review queue for sensitive requests, and optional GlassFlow Rius observability.",
+      "architecture": "FastAPI service orchestrating LangGraph retrieval and guardrail nodes over Pinecone vector search and AWS Bedrock (Nova Lite + Titan Text Embeddings V2), backed by PostgreSQL persistence, containerized with Docker, and shipped via GitHub Actions to Amazon ECR and EC2.",
+      "outcome": "Citation-grounded enterprise RAG with sensitive-request human review and automated ECR/EC2 deployment.",
+      "stack": ["FastAPI", "LangGraph", "AWS Bedrock", "Amazon S3", "Pinecone", "PostgreSQL", "Docker", "ECR · EC2"],
+      "featured": true,
+      "accent": "crimson"
+    },
+    {
+      "id": "hr-policy-copilot",
+      "name": "HR Policy Copilot",
+      "status": "completed",
+      "category": "Agentic RAG · FDE",
+      "tagline": "Corrective RAG copilot with private evidence grading, query rewriting & Tavily fallback",
+      "description": "Built a Forward Deployed Engineer HR policy copilot that searches private company HR documents in Pinecone first, grades evidence sufficiency, rewrites weak queries with bounded retries, falls back to Tavily web search only when private docs are insufficient, and exposes the LangGraph decision path.",
+      "architecture": "LangGraph corrective-RAG workflow exposed via FastAPI + Docker: retrieves private HR chunks embedded with OpenAI text-embedding-3-small from Pinecone, grades sufficiency, rewrites queries, invokes Tavily only on fallback, and audits decision paths in SQLite.",
+      "outcome": "Prevents unsupported policy answers by verifying evidence quality before generation and transparently logging fallback sources.",
+      "stack": ["FastAPI", "LangGraph", "Pinecone", "OpenAI", "Tavily", "SQLite", "Docker"],
+      "featured": true,
+      "accent": "amber"
+    },
+    {
+      "id": "cloudops-sentinel-copilot",
+      "name": "CloudOps Sentinel Copilot",
+      "status": "completed",
+      "category": "Agentic Self-RAG · FDE",
+      "tagline": "Incident response Self-RAG copilot with IsSUP/IsUSE verification & SQLite checkpoint memory",
+      "description": "Built a Self-RAG copilot for cloud operations and incident response over private operational runbooks and SOPs, verifying whether generated answers are supported (IsSUP) and useful (IsUSE) while preserving multi-turn incident context via LangGraph SQLite checkpoints.",
+      "architecture": "FastAPI + LangGraph Self-RAG graph over Pinecone (`text-embedding-3-large` runbooks) with follow-up contextualization, relevance grading, query rewrite, Tavily fallback, IsSUP/IsUSE verification, and Docker Compose packaging.",
+      "outcome": "Accelerates incident triage with self-graded runbook answers and thread-persistent SQLite memory.",
+      "stack": ["FastAPI", "LangGraph", "Pinecone", "OpenAI", "Tavily", "SQLite", "Docker"],
+      "featured": false,
+      "accent": "crimson"
+    },
+    {
+      "id": "liberation-lms",
+      "name": "Liberation LMS",
+      "status": "completed",
+      "category": "Commercial LMS SaaS",
+      "tagline": "Local-first & PostgreSQL LMS with Alembic advisory-locked migrations and R2 media",
+      "description": "Built a membership LMS SaaS featuring reusable resources, guided pathways, assessments, admin publication controls, Supabase JWKS JWT verification (or local token dev mode), and idempotent Cloudflare R2 asset ingestion.",
+      "architecture": "React + Vite + TypeScript frontend connected to a FastAPI backend with Alembic migrations (PostgreSQL advisory-lock serialized), SQLite local dev mode, Dockerized backend with Playwright/pytest/lint/typecheck suites.",
+      "outcome": "Clean admin publication governance and verifiable test/build/migration pipeline.",
+      "stack": ["FastAPI", "React", "TypeScript", "Vite", "PostgreSQL", "Alembic", "Cloudflare R2", "Supabase"],
+      "href": "https://github.com/Areeb412/LIBERATION_Lms",
+      "featured": false,
+      "accent": "sage"
+    },
+    {
+      "id": "handwriting-ocr-nlp",
+      "name": "Handwriting OCR–NLP Pipeline",
+      "status": "completed",
+      "category": "Document AI",
+      "tagline": "EasyOCR + two-agent sentence classifier with code-enforced routing",
+      "description": "Combined OCR with a two-agent sentence classifier and code-enforced routing to process noisy handwritten inputs reliably.",
+      "architecture": "EasyOCR extracts text from handwritten scans, then a FastAPI pipeline runs a two-agent GPT-4o classification stage with deterministic Python routing rules for structured output validation.",
+      "outcome": "Converts messy handwritten documents into validated structured outputs.",
+      "stack": ["Python", "EasyOCR", "GPT-4o", "FastAPI"],
+      "href": "https://github.com/Areeb412/handwriting-ocr-nlp-pipeline",
+      "featured": false,
+      "accent": "amber"
+    },
+    {
+      "id": "twin-2-0",
+      "name": "TWIN 2.0 — Agentic AI Portfolio",
+      "status": "completed",
+      "category": "Agentic RAG Portfolio",
+      "tagline": "3D scroll portfolio + Agentic RAG Twin on Next.js, FastAPI, pgvector & OpenRouter/Groq",
+      "description": "Personal AI Digital Twin combining a 240-frame 3D scroll-driven Next.js portfolio with a FastAPI orchestrator, PostgreSQL + pgvector hybrid semantic + full-text retrieval (RRF), bounded agent tools, OpenRouter ↔ Groq failover with local Ollama fallback, and free ntfy/Telegram/Discord lead notifications.",
+      "architecture": "Next.js 16 frontend communicating with a FastAPI orchestrator over SSE streaming; PostgreSQL/pgvector stores sessions, messages, contacts, tool logs, and chunked CV/project knowledge.",
+      "outcome": "Grounded Q&A with source citations, CV download, GoHighLevel booking handoff, and consent-based lead notifications.",
+      "stack": ["Next.js", "FastAPI", "PostgreSQL", "pgvector", "Ollama", "Hybrid RAG"],
+      "href": "https://github.com/Areeb412",
+      "featured": false,
+      "accent": "crimson"
+    },
+    {
+      "id": "fastapi-ollama-lab",
+      "name": "FastAPI · Ollama Production Lab",
+      "status": "completed",
+      "category": "LLM Infrastructure",
+      "tagline": "Multi-model local LLM serving behind one streaming FastAPI contract",
+      "description": "Created an AI backend capable of serving multiple open-source LLMs through FastAPI APIs with streaming responses, model management, and Dockerized local execution.",
+      "architecture": "FastAPI streaming router abstracting Ollama inference across Llama, Mistral, and DeepSeek models with unified error handling and container orchestration.",
+      "outcome": "Portable local inference stack without vendor lock-in.",
+      "stack": ["FastAPI", "Ollama", "Docker", "Llama", "Mistral", "DeepSeek"],
+      "href": "https://github.com/Areeb412/FastAPI-Ollama-Lab",
+      "featured": false,
+      "accent": "sage"
+    },
+    {
+      "id": "medical-rag",
+      "name": "Medical Chatbot with LangChain & RAG",
+      "status": "completed",
+      "category": "Healthcare RAG",
+      "tagline": "Safety-filtered medical Q&A grounded in retrieval",
+      "description": "Built a medical Q&A chatbot using Retrieval-Augmented Generation (RAG), Pinecone vector search, safety filtering, and controlled response generation over a medical knowledge base.",
+      "architecture": "Flask backend with LangChain retrieval over Pinecone embeddings, safety guardrails, and ROC-AUC evaluation.",
+      "outcome": "Grounded medical retrieval pipeline with safety filtering.",
+      "stack": ["LangChain", "Pinecone", "Flask", "AWS"],
+      "href": "https://github.com/Areeb412/Medical-Chatbot-Langchain",
+      "featured": false,
+      "accent": "amber"
+    }
+  ]
+}

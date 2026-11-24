@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: areeb-twin-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOW_SQLITE_FALLBACK
+        value: "false"
+      - key: LLM_PROVIDER_ORDER
+        value: openrouter,groq,ollama
+      - key: ENABLE_OPENROUTER_FALLBACK
+        value: "true"
+      - key: OPENROUTER_FREE_MODEL
+        value: openrouter/free
+      - key: OPENROUTER_FALLBACK_MODELS
+        value: openrouter/free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_FALLBACK_MODELS
+        value: openai/gpt-oss-120b,openai/gpt-oss-20b
+      - key: BOOKING_LINK
+        value: https://api.leadconnectorhq.com/widget/bookings/areeb-sajid-ai-discovery
+      - key: CORS_ORIGINS
+        value: https://areeb-twin-frontend.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: NTFY_TOPIC
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+
+  - type: web
+    name: areeb-twin-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://areeb-twin-backend.onrender.com

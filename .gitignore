@@ -84,3 +84,9 @@ terraform.tfstate.d/
 credentials.json
 *.key
 .credentials
+
+# Local runtime artifacts
+.local-run.json
+.local-logs/
+backend/data/twin_local.db*
+backend/.pytest_tmp/

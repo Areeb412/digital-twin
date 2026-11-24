@@ -1,0 +1,82 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{enumitem,titlesec}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.25em,nosep,topsep=2pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\newcommand{\entry}[3]{\textbf{#1} \enspace\textbar\enspace #2 \hfill #3\par}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Muhammad Rana Areeb Sajid}\\[3pt]
+{\large AI/ML Engineer \textbar{} Generative \& Agentic AI}\\[3pt]
+Sialkot, Pakistan (open to remote) \enspace\textbar\enspace
+\href{mailto:areeb.sajid1@gmail.com}{areeb.sajid1@gmail.com}
+\enspace\textbar\enspace +92 302 8673727\\[2pt]
+\href{https://linkedin.com/in/muhammad-rana-areeb-sajid}{LinkedIn}
+\enspace\textbar\enspace \href{https://github.com/Areeb412}{GitHub}
+\end{center}
+
+\section*{Summary}
+AI/ML engineer building Python applications that use LLMs to retrieve evidence, answer questions, and automate workflows through tool calling. Hands-on experience with LangGraph, FastAPI, Docker, and AWS, with an applied ML background in manufacturing computer vision.
+
+\section*{Technical Skills}
+\textbf{Generative AI:} Python, LangChain, LangGraph, RAG, prompt engineering, function calling, MCP, OpenAI, Ollama\\
+\textbf{Machine Learning:} PyTorch, TensorFlow, Hugging Face Transformers, QLoRA, YOLOv8, OpenCV\\
+\textbf{Retrieval \& Data:} Pinecone, FAISS, ChromaDB, PostgreSQL, Supabase\\
+\textbf{APIs \& Deployment:} FastAPI, Flask, REST APIs, Docker, Git, GitHub Actions, AWS (Bedrock, S3, ECR, EC2)\\
+\textbf{Application Integration:} React, Next.js, JavaScript, n8n, JWT verification, role-based access control
+
+\section*{Experience}
+\entry{LLM Engineer / AI Engineer}{Rasovate}{Oct 2025 -- Present}
+\begin{itemize}
+\item Developed RAG pipelines with LangChain, Pinecone, and OpenAI, using hybrid retrieval and prompt tuning to improve answer grounding.
+\item Built multi-step LangGraph agents that call tools and integrate with internal APIs, databases, and external SaaS applications through containerized FastAPI services.
+\item Optimized LLM inference through prompt compression, response caching, and retrieval improvements.
+\end{itemize}
+\vspace{3pt}
+\entry{Co-Founder \& Systems Lead}{Rastify Ltd}{Feb 2023 -- Present}
+\begin{itemize}
+\item Automated order management, supplier coordination, and production tracking for an apparel manufacturer.
+\end{itemize}
+\vspace{3pt}
+\entry{Digitalization Executive}{Forward Sport Ltd}{Sep 2022 -- Jan 2024}
+\begin{itemize}
+\item Deployed YOLOv8 object detection and CNN classifiers for real-time inspection and manufacturing quality control.
+\end{itemize}
+
+\section*{Selected Projects}
+\entry{Atlas Enterprise AI}{FastAPI, LangGraph, AWS Bedrock, Pinecone, Docker}{}
+\begin{itemize}
+\item Built a reference RAG assistant over S3 documents with source citations, PostgreSQL conversation memory, input/output guardrails, and a human review queue for sensitive requests.
+\item Configured GitHub Actions to build Docker images, push them to Amazon ECR, and deploy to EC2.
+\end{itemize}
+\vspace{3pt}
+\entry{HR Policy Copilot}{FastAPI, LangGraph, Pinecone, OpenAI, Tavily}{}
+\begin{itemize}
+\item Built a portfolio copilot that checks retrieved policy evidence, rewrites weak queries, and uses web search as a fallback when internal documents are insufficient.
+\end{itemize}
+\vspace{3pt}
+\entry{OmniZo\'e LMS}{FastAPI, React, Supabase, AWS S3}{}
+\begin{itemize}
+\item Developed a French/English learning platform with JWT verification and role-based API access for students, instructors, and administrators.
+\end{itemize}
+\vspace{3pt}
+\entry{\href{https://github.com/Areeb412/handwriting-ocr-nlp-pipeline}{Handwriting OCR--NLP Pipeline}}{Python, EasyOCR, GPT-4o, FastAPI}{}
+\begin{itemize}
+\item Combined OCR with a two-agent sentence classifier and code-enforced routing to process noisy handwritten inputs.
+\end{itemize}
+
+\section*{Education \& Certifications}
+\textbf{Bachelor of Engineering in Mechatronics}, University of Wah \hfill 2018 -- 2022\\
+Gold Medalist (2018 intake)\\
+\textbf{Selected training:} AIFT (Adonan), AI Engineer Core, Production and Agentic tracks, Deep Learning Specialization
+\end{document}

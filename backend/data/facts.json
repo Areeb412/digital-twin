@@ -1,7 +1,7 @@
 {
   "full_name": "Muhammad Rana Areeb Sajid",
   "short_name": "Areeb Sajid",
-  "headline": "LLM Engineer | AI Developer | Agentic AI Systems Builder",
+  "headline": "AI/ML Engineer | Generative & Agentic AI",
   "current_role": "LLM Engineer / AI Engineer at Rasovate",
   "location": "Sialkot, Punjab, Pakistan",
   "open_to_remote": true,
@@ -9,21 +9,21 @@
   "phone": "+92 302 8673727",
   "linkedin": "https://linkedin.com/in/muhammad-rana-areeb-sajid",
   "github": "https://github.com/Areeb412",
-  "portfolio": "https://d1d2o6ormomas3.cloudfront.net/",
+  "booking_link": "https://api.leadconnectorhq.com/widget/bookings/areeb-sajid-ai-discovery",
   "years_experience": "3+ years in applied AI",
   "specialties": [
-    "Retrieval-Augmented Generation (RAG)",
-    "AI agents and agentic workflows",
-    "LangChain and LangGraph systems",
-    "Production AI optimization",
-    "Multi-modal AI applications"
+    "Retrieval-Augmented Generation (RAG) & Hybrid Search",
+    "Multi-step LangGraph agents and tool calling",
+    "Containerized FastAPI AI services and guardrails",
+    "Local LLM inference with Ollama and pgvector",
+    "Applied computer vision (YOLOv8, OCR, CNNs)"
   ],
   "education": [
     {
-      "degree": "Bachelor of Engineering, Mechatronics",
+      "degree": "Bachelor of Engineering in Mechatronics",
       "institution": "University of Wah",
-      "year": "2022",
-      "honors": "Gold Medalist, 2018 batch"
+      "period": "2018 - 2022",
+      "honors": "Gold Medalist (2018 intake)"
     }
   ]
 }
