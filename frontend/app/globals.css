@@ -1867,3 +1867,13 @@ body.twin-open .cursor-ring {
     gap: 6px;
   }
 }
+
+/* Hide Next.js dev overlay / indicator badge */
+nextjs-portal,
+#__next-build-watcher,
+[data-nextjs-toast],
+[data-nextjs-dev-overlay] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

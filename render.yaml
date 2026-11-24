@@ -8,6 +8,8 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
       - key: ENVIRONMENT
         value: production
       - key: ALLOW_SQLITE_FALLBACK
@@ -50,5 +52,7 @@ services:
     buildCommand: npm ci && npm run build
     staticPublishPath: out
     envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
       - key: NEXT_PUBLIC_API_URL
         value: https://areeb-twin-backend.onrender.com
